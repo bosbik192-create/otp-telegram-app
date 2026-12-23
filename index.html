@@ -35,7 +35,11 @@
       min-height: 100vh;
     }
 
-    /* HEADER */
+    .svc-card, .seg-btn, .btn-primary, .change-btn, .nav-btn, .copy-btn, .prefix-tag {
+      touch-action: manipulation;
+      user-select: none;
+    }
+
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -80,15 +84,9 @@
       box-shadow: 0 0 8px var(--green);
     }
 
-    /* PANELS */
-    .panel { display: none; animation: fadeIn 0.18s ease; }
+    .panel { display: none; }
     .panel.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
 
-    /* SERVICE SELECTOR */
     .section-label {
       font-size: 11px;
       font-weight: 700;
@@ -117,14 +115,12 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
     .svc-card svg { width: 18px; height: 18px; flex-shrink: 0; }
     .svc-card.active {
       border-color: var(--blue);
       background: rgba(37, 99, 235, 0.16);
       color: #fff;
-      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.35);
     }
     .svc-check {
       display: none;
@@ -142,7 +138,6 @@
     }
     .svc-card.active .svc-check { display: flex; }
 
-    /* DELIVERY TOGGLE */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -172,27 +167,20 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
     .seg-btn svg { width: 15px; height: 15px; }
     .seg-btn.active {
       background: var(--blue);
       color: #fff;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
     }
 
-    /* COUNTRY & PREFIX */
     .country-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
     }
-    .country-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .country-info { display: flex; align-items: center; gap: 10px; }
     .flag-badge {
       width: 38px;
       height: 38px;
@@ -217,11 +205,7 @@
       cursor: pointer;
     }
 
-    .prefix-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 9px;
-    }
+    .prefix-row { display: flex; gap: 8px; margin-bottom: 9px; }
     .input {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -235,12 +219,7 @@
     .prefix-input { width: 82px; font-weight: 700; text-align: center; }
     .flex-1 { flex: 1; }
 
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .prefix-tag {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -257,7 +236,6 @@
       border-color: var(--blue);
       color: #fff;
     }
-    .prefix-tag.active span { color: #93c5fd; }
 
     .btn-primary {
       width: 100%;
@@ -271,7 +249,6 @@
       cursor: pointer;
       box-shadow: 0 6px 18px var(--orange-glow);
     }
-    .btn-primary:active { transform: scale(0.99); }
     .status-note {
       font-size: 12px;
       color: var(--muted);
@@ -279,7 +256,6 @@
       text-align: center;
     }
 
-    /* STATS */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -296,7 +272,6 @@
     .stat-num { font-size: 19px; font-weight: 800; color: #fff; }
     .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    /* TRAFFIC */
     .row-head {
       display: flex;
       justify-content: space-between;
@@ -316,7 +291,6 @@
       height: 6px;
       border-radius: 50%;
       background: var(--red);
-      box-shadow: 0 0 8px var(--red);
     }
     .traffic-item {
       background: var(--surface);
@@ -345,7 +319,6 @@
       background: linear-gradient(90deg, #f97316, #fb923c);
     }
 
-    /* LIST ITEMS (COUNTRIES & LIVE FEED) */
     .list-row {
       display: flex;
       justify-content: space-between;
@@ -369,7 +342,6 @@
       font-weight: 700;
     }
 
-    /* CHECKER */
     .radio-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -389,19 +361,17 @@
       cursor: pointer;
     }
 
-    /* COPY BTN */
     .copy-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: #93c5fd;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 8px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* BOTTOM NAV */
     .nav {
       position: fixed;
       left: 0;
@@ -414,6 +384,7 @@
       grid-template-columns: repeat(4, 1fr);
       padding: 8px 8px 12px;
       gap: 4px;
+      z-index: 20;
     }
     .nav-btn {
       display: flex;
@@ -456,11 +427,10 @@
 <body>
   <div id="toast" class="toast">Copied!</div>
 
-  <!-- TOP BAR -->
   <div class="topbar">
     <div class="brand">
       <div class="brand-icon">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
       </div>
@@ -476,17 +446,17 @@
   <div id="panel-home" class="panel active">
     <div class="section-label">Select service</div>
     <div class="service-grid">
-      <button class="svc-card active" data-svc="whatsapp">
+      <button type="button" class="svc-card active" data-svc="whatsapp">
         <svg viewBox="0 0 24 24" fill="#22c55e"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.52 14.01c-.23.65-1.34 1.24-1.85 1.32-.47.07-1.08.1-1.74-.11-.4-.13-.92-.3-1.59-.59-2.8-1.21-4.63-4.05-4.77-4.24-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .4-.07.63.48.23.56.79 1.93.86 2.07.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.16-.3.36-.42.48-.14.14-.29.29-.12.57.16.28.72 1.19 1.55 1.93 1.07.95 1.97 1.25 2.25 1.39.28.14.44.12.6-.07.16-.19.69-.81.88-1.09.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.16 1.33z"/></svg>
         WhatsApp
         <span class="svc-check">✓</span>
       </button>
-      <button class="svc-card" data-svc="telegram">
+      <button type="button" class="svc-card" data-svc="telegram">
         <svg viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
         Telegram
         <span class="svc-check">✓</span>
       </button>
-      <button class="svc-card" data-svc="facebook">
+      <button type="button" class="svc-card" data-svc="facebook">
         <svg viewBox="0 0 24 24" fill="#3b82f6"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9v-2.89h2.54V9.79c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z"/></svg>
         Facebook
         <span class="svc-check">✓</span>
@@ -496,14 +466,8 @@
     <div class="card">
       <div class="section-label">Code comes by</div>
       <div class="segment">
-        <button class="seg-btn active" data-method="call">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          Call
-        </button>
-        <button class="seg-btn" data-method="sms">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          SMS
-        </button>
+        <button type="button" class="seg-btn active" data-method="call">Call</button>
+        <button type="button" class="seg-btn" data-method="sms">SMS</button>
       </div>
     </div>
 
@@ -516,7 +480,7 @@
             <div class="country-meta" id="selectedMeta">+504 • <strong>14,373 in stock</strong></div>
           </div>
         </div>
-        <button class="change-btn" onclick="switchNav('countries', 1)">Change &gt;</button>
+        <button type="button" class="change-btn" onclick="switchNav('countries')">Change &gt;</button>
       </div>
 
       <div class="section-label">Prefix</div>
@@ -527,7 +491,7 @@
 
       <div class="tag-row" id="prefixTags"></div>
 
-      <button class="btn-primary" onclick="requestNumbers()">Get 3 numbers</button>
+      <button type="button" class="btn-primary" id="getNumbersBtn">Get 3 numbers</button>
       <div class="status-note" id="orderStatus">Ready • Instant allocation</div>
     </div>
 
@@ -556,7 +520,7 @@
   <!-- TAB 2: COUNTRIES -->
   <div id="panel-countries" class="panel">
     <div class="section-label">Select country</div>
-    <input id="countrySearch" class="input" style="width:100%;margin-bottom:10px" placeholder="Search country or dial code..." oninput="renderCountries()" />
+    <input id="countrySearch" class="input" style="width:100%;margin-bottom:10px" placeholder="Search country or dial code..." />
     <div id="countriesList"></div>
   </div>
 
@@ -573,7 +537,7 @@
 
       <div class="section-label">Your number</div>
       <input id="checkNumberInput" class="input" style="width:100%;margin-bottom:12px" placeholder="+8801712345678" />
-      <button class="btn-primary" onclick="runChecker()">Get pairing code</button>
+      <button type="button" class="btn-primary" id="checkBtn">Get pairing code</button>
       <div class="status-note" id="checkerStatus"></div>
     </div>
   </div>
@@ -582,33 +546,20 @@
   <div id="panel-live" class="panel">
     <div class="row-head">
       <div class="section-label" style="margin:0">Live feed</div>
-      <button class="copy-btn" onclick="refreshLiveFeed()">Refresh</button>
+      <button type="button" class="copy-btn" id="refreshFeedBtn">Refresh</button>
     </div>
     <div id="liveFeedList"></div>
   </div>
 
   <!-- BOTTOM NAV -->
-  <div class="nav">
-    <button class="nav-btn active" onclick="switchNav('home', 0)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-      Home
-    </button>
-    <button class="nav-btn" onclick="switchNav('countries', 1)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      Countries
-    </button>
-    <button class="nav-btn" onclick="switchNav('checker', 2)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      Checker
-    </button>
-    <button class="nav-btn" onclick="switchNav('live', 3)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      Live
-    </button>
-  </div>
+  <nav class="nav" aria-label="Primary">
+    <button type="button" class="nav-btn active" onclick="switchNav('home')">Home</button>
+    <button type="button" class="nav-btn" onclick="switchNav('countries')">Countries</button>
+    <button type="button" class="nav-btn" onclick="switchNav('checker')">Checker</button>
+    <button type="button" class="nav-btn" onclick="switchNav('live')">Live</button>
+  </nav>
 
   <script>
-    // Cloudflare Worker / Backend API URL এখানে বসান (ফাঁকা থাকলে ডেমো প্রিভিউ চলবে)
     const WORKER_API_URL = "";
 
     const tg = window.Telegram?.WebApp;
@@ -647,11 +598,20 @@
       setTimeout(() => t.classList.remove("show"), 1500);
     }
 
-    function switchNav(id, idx) {
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(n => n.classList.remove("active"));
-      document.getElementById("panel-" + id).classList.add("active");
-      document.querySelectorAll(".nav-btn")[idx]?.classList.add("active");
+    function updateSelectionFeedback() {
+      const label = `Selected: ${state.service.toUpperCase()} • ${state.method.toUpperCase()}`;
+      document.getElementById("orderStatus").textContent = label;
+      showToast(label);
+    }
+
+    function switchNav(targetId) {
+      document.querySelectorAll(".panel").forEach(p => {
+        p.classList.toggle("active", p.id === "panel-" + targetId);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", Boolean(b.getAttribute("onclick")?.includes(targetId)));
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     document.querySelectorAll(".svc-card").forEach(btn => {
@@ -659,6 +619,7 @@
         document.querySelectorAll(".svc-card").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.service = btn.dataset.svc;
+        updateSelectionFeedback();
       });
     });
 
@@ -667,6 +628,7 @@
         document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.method = btn.dataset.method;
+        updateSelectionFeedback();
       });
     });
 
@@ -678,22 +640,24 @@
       document.getElementById("prefixInput").value = c.prefix;
 
       const tagsEl = document.getElementById("prefixTags");
-      tagsEl.innerHTML = (c.tags || []).map(([p, cnt]) => `
-        <button class="prefix-tag ${state.activeTag === p ? "active" : ""}" onclick="pickTag('${p}')">
-          ${p} <span>${cnt}</span>
-        </button>
-      `).join("");
-    }
-
-    function pickTag(p) {
-      state.activeTag = p;
-      document.getElementById("digitsInput").value = p;
-      renderSelectedCountry();
+      tagsEl.innerHTML = "";
+      (c.tags || []).forEach(([p, cnt]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `prefix-tag ${state.activeTag === p ? "active" : ""}`;
+        b.innerHTML = `${p} <span>${cnt}</span>`;
+        b.addEventListener("click", () => {
+          state.activeTag = p;
+          document.getElementById("digitsInput").value = p;
+          renderSelectedCountry();
+          showToast(`Prefix: ${p}`);
+        });
+        tagsEl.appendChild(b);
+      });
     }
 
     function renderTraffic() {
-      const list = document.getElementById("trafficList");
-      list.innerHTML = state.countries.slice(0, 3).map(c => `
+      document.getElementById("trafficList").innerHTML = state.countries.slice(0, 3).map(c => `
         <div class="traffic-item">
           <div class="traffic-top">
             <span>${c.flag} ${c.name}</span>
@@ -706,53 +670,58 @@
 
     function renderCountries() {
       const q = document.getElementById("countrySearch").value.trim().toLowerCase();
-      const filtered = state.countries.filter(c =>
-        !q || c.name.toLowerCase().includes(q) || c.prefix.includes(q)
-      );
-      document.getElementById("countriesList").innerHTML = filtered.map((c, i) => `
-        <div class="list-row" onclick="selectCountry('${c.name}')">
-          <div class="list-left">
-            <div class="flag-badge">${c.flag}</div>
-            <div>
-              <div class="list-title">${c.name}</div>
-              <div class="list-sub">${c.prefix}</div>
+      const box = document.getElementById("countriesList");
+      box.innerHTML = "";
+      state.countries
+        .filter(c => !q || c.name.toLowerCase().includes(q) || c.prefix.includes(q))
+        .forEach(c => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          row.innerHTML = `
+            <div class="list-left">
+              <div class="flag-badge">${c.flag}</div>
+              <div>
+                <div class="list-title">${c.name}</div>
+                <div class="list-sub">${c.prefix}</div>
+              </div>
             </div>
-          </div>
-          <div class="stock-pill">${c.stock.toLocaleString()}</div>
-        </div>
-      `).join("");
-    }
-
-    function selectCountry(name) {
-      const found = state.countries.find(c => c.name === name);
-      if (!found) return;
-      state.selected = found;
-      state.activeTag = found.tags?.[0]?.[0] || "";
-      document.getElementById("digitsInput").value = state.activeTag;
-      renderSelectedCountry();
-      switchNav("home", 0);
-    }
-
-    function copyText(val) {
-      navigator.clipboard?.writeText(val).catch(() => {});
-      showToast("Copied!");
+            <div class="stock-pill">${c.stock.toLocaleString()}</div>
+          `;
+          row.addEventListener("click", () => {
+            state.selected = c;
+            state.activeTag = c.tags?.[0]?.[0] || "";
+            document.getElementById("digitsInput").value = state.activeTag;
+            renderSelectedCountry();
+            switchNav("home");
+          });
+          box.appendChild(row);
+        });
     }
 
     function renderLiveFeed() {
       const el = document.getElementById("liveFeedList");
+      el.innerHTML = "";
       if (!state.feed.length) {
         el.innerHTML = `<div class="list-row"><div class="list-sub">No numbers requested yet.</div></div>`;
         return;
       }
-      el.innerHTML = state.feed.map(item => `
-        <div class="list-row">
+      state.feed.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = `
           <div>
             <div class="list-title">${item.number}</div>
             <div class="list-sub">${item.service} • ${item.method.toUpperCase()} • ${item.status}</div>
           </div>
-          <button class="copy-btn" onclick="copyText('${item.number}')">Copy</button>
-        </div>
-      `).join("");
+          <button type="button" class="copy-btn">Copy</button>
+        `;
+        row.querySelector(".copy-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          navigator.clipboard?.writeText(item.number).catch(() => {});
+          showToast("Copied!");
+        });
+        el.appendChild(row);
+      });
     }
 
     async function requestNumbers() {
@@ -775,7 +744,7 @@
             document.getElementById("statNumbers").textContent = state.numbersToday;
             renderLiveFeed();
             status.textContent = `${data.numbers.length} number(s) ready!`;
-            switchNav("live", 3);
+            switchNav("live");
             return;
           }
         } catch (_) {
@@ -784,23 +753,17 @@
         }
       }
 
-      // Demo fallback when WORKER_API_URL is empty
       const base = (prefix + digits).replace(/\s+/g, "");
       for (let i = 0; i < 3; i++) {
         const rand = Math.floor(1000 + Math.random() * 8999);
-        state.feed.unshift({
-          number: `${base}${rand}`,
-          service: state.service,
-          method: state.method,
-          status: "Waiting OTP"
-        });
+        state.feed.unshift({ number: `${base}${rand}`, service: state.service, method: state.method, status: "Waiting OTP" });
       }
       state.numbersToday += 3;
       document.getElementById("statNumbers").textContent = state.numbersToday;
       renderLiveFeed();
       status.textContent = "3 numbers added to Live feed (Demo)";
       showToast("3 numbers generated");
-      switchNav("live", 3);
+      switchNav("live");
     }
 
     async function runChecker() {
@@ -845,6 +808,11 @@
       }
       showToast("Refreshed");
     }
+
+    document.getElementById("countrySearch").addEventListener("input", renderCountries);
+    document.getElementById("getNumbersBtn").addEventListener("click", requestNumbers);
+    document.getElementById("checkBtn").addEventListener("click", runChecker);
+    document.getElementById("refreshFeedBtn").addEventListener("click", refreshLiveFeed);
 
     document.getElementById("digitsInput").value = state.activeTag;
     renderSelectedCountry();
