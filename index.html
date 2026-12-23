@@ -1,1 +1,353 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTP Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #1f2630;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --accent-2: #238636;
+      --border: #30363d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 86px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .title { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .balance-box {
+      text-align: right;
+      background: var(--card-2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .balance-val { font-size: 15px; font-weight: 700; color: #58a6ff; }
+    .search {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(47, 129, 247, 0.16);
+      color: #79c0ff;
+    }
+    .price { font-weight: 700; color: #3fb950; font-size: 14px; }
+    .btn {
+      margin-top: 4px;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    .btn.green { background: var(--accent-2); }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .panel.active { display: block; }
+    .otp-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .otp-code {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: #58a6ff;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .row:last-child { border-bottom: 0; }
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px;
+      gap: 6px;
+    }
+    .nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav button.active {
+      background: var(--card-2);
+      color: var(--text);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      margin: 6px 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="title">OTP Virtual Numbers</div>
+      <div class="sub" id="userInfo">Guest User • Live Pool</div>
+    </div>
+    <div class="balance-box">
+      <div class="sub">Balance</div>
+      <div class="balance-val" id="balance">$0.00</div>
+    </div>
+  </div>
 
+  <!-- TAB 1: SERVICES -->
+  <div id="tab-services" class="panel active">
+    <input id="searchInput" class="search" placeholder="সার্ভিস বা দেশ খুঁজুন (যেমন: Telegram, Gmail, BD)..." oninput="renderServices()" />
+    <div class="grid" id="servicesGrid"></div>
+  </div>
+
+  <!-- TAB 2: LIVE OTP -->
+  <div id="tab-otp" class="panel">
+    <div class="sub">Active Number</div>
+    <div class="title" id="activeNumber">কোনো নম্বর নেওয়া হয়নি</div>
+    <div class="otp-box">
+      <div class="sub">Live OTP / Code</div>
+      <div class="otp-code" id="otpCode">------</div>
+      <div class="sub" id="otpStatus">অপেক্ষমাণ...</div>
+    </div>
+    <button class="btn green" style="width:100%" onclick="checkOtp()">Refresh OTP</button>
+    <div style="margin-top:14px">
+      <div class="title" style="font-size:14px;margin-bottom:6px">Recent Activity</div>
+      <div id="activityList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: WALLET -->
+  <div id="tab-wallet" class="panel">
+    <div class="title" style="margin-bottom:8px">Wallet & Withdraw</div>
+    <label class="sub">Method</label>
+    <select id="payMethod">
+      <option value="USDT (TRC20)">USDT (TRC20)</option>
+      <option value="bKash">bKash</option>
+      <option value="Nagad">Nagad</option>
+    </select>
+    <label class="sub">Address / Account Number</label>
+    <input id="payAccount" placeholder="Wallet address বা নম্বর লিখুন" />
+    <label class="sub">Amount ($)</label>
+    <input id="payAmount" type="number" placeholder="যেমন: 10" />
+    <button class="btn" style="width:100%" onclick="submitWithdraw()">Submit Request</button>
+    <div id="withdrawStatus" class="sub" style="margin-top:10px"></div>
+  </div>
+
+  <div class="nav">
+    <button id="nav-services" class="active" onclick="switchTab('services')">Services</button>
+    <button id="nav-otp" onclick="switchTab('otp')">Live OTP</button>
+    <button id="nav-wallet" onclick="switchTab('wallet')">Wallet</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe?.user;
+      if (u) {
+        document.getElementById('userInfo').textContent = `${u.first_name || 'User'} (@${u.username || u.id})`;
+      }
+    }
+
+    // পরের ধাপে আপনার Worker API URL এখানে বসাবেন
+    const WORKER_API_URL = "";
+
+    const state = {
+      balance: 25.00,
+      activeOrder: null,
+      logs: []
+    };
+
+    const services = [
+      { id: 'tg_bd', name: 'Telegram', country: 'Bangladesh', code: '+880', price: 1.50 },
+      { id: 'gm_us', name: 'Gmail', country: 'USA', code: '+1', price: 1.20 },
+      { id: 'wa_id', name: 'WhatsApp', country: 'Indonesia', code: '+62', price: 1.80 },
+      { id: 'ig_uk', name: 'Instagram', country: 'UK', code: '+44', price: 1.40 },
+      { id: 'fb_ph', name: 'Facebook', country: 'Philippines', code: '+63', price: 1.10 },
+      { id: 'tt_vn', name: 'TikTok', country: 'Vietnam', code: '+84', price: 1.60 }
+    ];
+
+    function updateUI() {
+      document.getElementById('balance').textContent = `$${state.balance.toFixed(2)}`;
+      const list = document.getElementById('activityList');
+      if (!state.logs.length) {
+        list.innerHTML = `<div class="sub">এখনো কোনো লগ নেই।</div>`;
+      } else {
+        list.innerHTML = state.logs.map(l => `
+          <div class="row">
+            <span>${l.label}</span>
+            <span>${l.status}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.getElementById(`nav-${tab}`).classList.add('active');
+    }
+
+    function renderServices() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = services.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.country.toLowerCase().includes(q) ||
+        s.code.includes(q)
+      );
+      document.getElementById('servicesGrid').innerHTML = filtered.map(s => `
+        <div class="card">
+          <div class="card-top">
+            <span class="badge">${s.code} ${s.country}</span>
+            <span class="price">$${s.price.toFixed(2)}</span>
+          </div>
+          <div class="title">${s.name}</div>
+          <button class="btn" onclick="buyNumber('${s.id}')">Get Number</button>
+        </div>
+      `).join('');
+    }
+
+    async function buyNumber(id) {
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      if (state.balance < s.price) {
+        alert('পর্যাপ্ত ব্যালেন্স নেই।');
+        return;
+      }
+      state.balance -= s.price;
+      const fakeNum = `${s.code} ${Math.floor(100000000 + Math.random() * 899999999)}`;
+      state.activeOrder = { ...s, number: fakeNum, code: null };
+      state.logs.unshift({ label: `${s.name} (${fakeNum})`, status: 'Waiting OTP' });
+
+      document.getElementById('activeNumber').textContent = `${s.name} — ${fakeNum}`;
+      document.getElementById('otpCode').textContent = '------';
+      document.getElementById('otpStatus').textContent = 'SMS/OTP এর জন্য অপেক্ষা করা হচ্ছে...';
+      updateUI();
+      switchTab('otp');
+    }
+
+    async function checkOtp() {
+      if (!state.activeOrder) {
+        alert('আগে একটি নম্বর নিন।');
+        return;
+      }
+      if (WORKER_API_URL) {
+        try {
+          const res = await fetch(`${WORKER_API_URL}/check-otp?number=${encodeURIComponent(state.activeOrder.number)}`);
+          const data = await res.json();
+          if (data.otp) {
+            document.getElementById('otpCode').textContent = data.otp;
+            document.getElementById('otpStatus').textContent = 'OTP রিসিভ হয়েছে!';
+            return;
+          }
+        } catch (e) {
+          document.getElementById('otpStatus').textContent = 'Worker API কানেক্ট করা যায়নি।';
+          return;
+        }
+      }
+      const demoOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('otpCode').textContent = demoOtp;
+      document.getElementById('otpStatus').textContent = 'Demo OTP (Worker API যুক্ত করলে রিয়েল কোড আসবে)';
+    }
+
+    function submitWithdraw() {
+      const method = document.getElementById('payMethod').value;
+      const acc = document.getElementById('payAccount').value.trim();
+      const amt = parseFloat(document.getElementById('payAmount').value);
+      const statusEl = document.getElementById('withdrawStatus');
+
+      if (!acc || !amt || amt <= 0) {
+        statusEl.textContent = 'সঠিক অ্যাকাউন্ট এবং পরিমাণ দিন।';
+        return;
+      }
+      if (amt > state.balance) {
+        statusEl.textContent = 'ব্যালেন্সের চেয়ে বেশি উইথড্র দেওয়া যাবে না।';
+        return;
+      }
+      state.balance -= amt;
+      state.logs.unshift({ label: `Withdraw $${amt.toFixed(2)} (${method})`, status: 'Pending' });
+      statusEl.textContent = `রিকোয়েস্ট জমা হয়েছে: $${amt.toFixed(2)} (${method})`;
+
+      if (tg) {
+        tg.sendData(JSON.stringify({ type: 'withdraw_request', method, acc, amt }));
+      }
+      updateUI();
+    }
+
+    renderServices();
+    updateUI();
+  </script>
+</body>
+</html>
