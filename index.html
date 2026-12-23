@@ -1,255 +1,615 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SMSly Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SMSly</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0d121c;
-      --card: #151d2a;
-      --card-2: #1f2a3c;
-      --text: #f0f6fc;
-      --muted: #8b949e;
-      --accent: #f97316;
-      --accent-sec: #2563eb;
-      --border: #232c3f;
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-2: #1a2234;
+      --surface-3: #222c42;
+      --border: #263147;
+      --text: #f8fafc;
+      --muted: #8b9bb4;
+      --orange: #f97316;
+      --orange-glow: rgba(249, 115, 22, 0.22);
+      --blue: #2563eb;
+      --green: #22c55e;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #162038 0%, var(--bg) 45%);
       color: var(--text);
-      padding: 12px 14px 88px;
+      padding: 12px 14px 86px;
+      min-height: 100vh;
     }
-    .header-bar {
+
+    /* HEADER */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px var(--orange-glow);
+    }
+    .brand span { color: var(--orange); }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* PANELS */
+    .panel { display: none; animation: fadeIn 0.18s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SERVICE SELECTOR */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 7px;
+    }
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .svc-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .svc-card svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .svc-card.active {
+      border-color: var(--blue);
+      background: rgba(37, 99, 235, 0.16);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+    .svc-check {
+      display: none;
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 9px;
+      align-items: center;
+      justify-content: center;
+    }
+    .svc-card.active .svc-check { display: flex; }
+
+    /* DELIVERY TOGGLE */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn svg { width: 15px; height: 15px; }
+    .seg-btn.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    /* COUNTRY & PREFIX */
+    .country-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
     }
-    .brand { font-size: 20px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
-    .brand span { color: var(--accent); }
-    .user-pill {
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--card);
+    .country-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .flag-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    .country-name { font-size: 15px; font-weight: 700; }
+    .country-meta { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .country-meta strong { color: var(--green); }
+    .change-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--orange);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .service-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .svc-btn {
-      flex: 1;
-      height: 46px;
-      border-radius: 12px;
+    .prefix-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .input {
+      background: var(--bg);
       border: 1px solid var(--border);
-      background: var(--card);
       color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--blue); }
+    .prefix-input { width: 82px; font-weight: 700; text-align: center; }
+    .flex-1 { flex: 1; }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .prefix-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
       font-weight: 600;
-      font-size: 13px;
       cursor: pointer;
     }
-    .svc-btn.active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.16); }
+    .prefix-tag span { color: var(--muted); font-weight: 500; margin-left: 3px; }
+    .prefix-tag.active {
+      background: rgba(37, 99, 235, 0.18);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .prefix-tag.active span { color: #93c5fd; }
 
-    .delivery-box {
-      background: var(--card);
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #fb923c, #f97316);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--orange-glow);
+    }
+    .btn-primary:active { transform: scale(0.99); }
+    .status-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 8px;
+      text-align: center;
+    }
+    .stat-num { font-size: 19px; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* TRAFFIC */
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f87171;
+    }
+    .live-badge i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+    .traffic-item {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
     }
-    .delivery-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-    .delivery-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .del-tab {
-      padding: 8px;
-      border-radius: 8px;
-      border: 0;
-      background: var(--card-2);
-      color: var(--muted);
+    .traffic-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #f97316, #fb923c);
+    }
+
+    /* LIST ITEMS (COUNTRIES & LIVE FEED) */
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .list-left { display: flex; align-items: center; gap: 10px; }
+    .list-title { font-size: 14px; font-weight: 700; }
+    .list-sub { font-size: 11px; color: var(--muted); }
+    .stock-pill {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* CHECKER */
+    .radio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .radio-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
-    .del-tab.active { background: var(--accent-sec); color: #fff; }
 
-    .country-card {
-      background: var(--card);
+    /* COPY BTN */
+    .copy-btn {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .country-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .country-flag { font-weight: 700; font-size: 15px; }
-    .country-change { color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; background: none; border: 0; }
-
-    .input-row { display: flex; gap: 6px; margin-top: 6px; }
-    .prefix-input {
-      width: 84px; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-weight: 600;
-    }
-    .number-input {
-      flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text);
-    }
-    .btn-get {
-      margin-top: 10px; width: 100%; padding: 12px; border-radius: 10px;
-      border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
-    }
-    .btn-secondary {
-      margin-top: 8px; width: 100%; padding: 10px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 600; cursor: pointer;
+      color: #93c5fd;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; text-align: center;
+    /* BOTTOM NAV */
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(19, 25, 38, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px 12px;
+      gap: 4px;
     }
-    .stat-val { font-size: 18px; font-weight: 800; color: #fff; }
-    .stat-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
-
-    .traffic-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .traffic-title { font-size: 13px; font-weight: 700; color: var(--muted); }
-    .traffic-live { color: #ef4444; font-size: 12px; font-weight: 700; }
-    .traffic-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; margin-bottom: 8px;
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
     }
-    .traffic-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
-    .progress-track { width: 100%; height: 6px; background: var(--card-2); border-radius: 3px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .chk-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
-    .radio-group { display: flex; gap: 12px; margin: 10px 0; }
-    .radio-opt { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-
-    .list-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active {
+      color: var(--orange);
+      background: rgba(249, 115, 22, 0.12);
     }
-    .status-msg { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-    .nav-bar {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px; text-align: center; font-size: 11px;
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-70px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform 0.2s ease;
+      z-index: 99;
     }
-    .nav-item { color: var(--muted); cursor: pointer; padding: 4px; border-radius: 8px; border: 0; background: none; }
-    .nav-item.active { color: var(--accent); background: rgba(249, 115, 22, 0.12); }
+    .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="header-bar">
-    <div class="brand"><span>SMS</span>ly</div>
-    <div class="user-pill" id="tgUser">Guest</div>
+  <div id="toast" class="toast">Copied!</div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <div><span>SMS</span>ly</div>
+    </div>
+    <div class="user-chip">
+      <span class="live-dot"></span>
+      <span id="tgUser">Live Pool</span>
+    </div>
   </div>
 
   <!-- TAB 1: HOME -->
   <div id="panel-home" class="panel active">
-    <div class="service-row" id="serviceRow">
-      <button class="svc-btn active" data-svc="whatsapp">WhatsApp</button>
-      <button class="svc-btn" data-svc="telegram">Telegram</button>
-      <button class="svc-btn" data-svc="facebook">Facebook</button>
+    <div class="section-label">Select service</div>
+    <div class="service-grid">
+      <button class="svc-card active" data-svc="whatsapp">
+        <svg viewBox="0 0 24 24" fill="#22c55e"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.52 14.01c-.23.65-1.34 1.24-1.85 1.32-.47.07-1.08.1-1.74-.11-.4-.13-.92-.3-1.59-.59-2.8-1.21-4.63-4.05-4.77-4.24-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .4-.07.63.48.23.56.79 1.93.86 2.07.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.16-.3.36-.42.48-.14.14-.29.29-.12.57.16.28.72 1.19 1.55 1.93 1.07.95 1.97 1.25 2.25 1.39.28.14.44.12.6-.07.16-.19.69-.81.88-1.09.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.16 1.33z"/></svg>
+        WhatsApp
+        <span class="svc-check">✓</span>
+      </button>
+      <button class="svc-card" data-svc="telegram">
+        <svg viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+        Telegram
+        <span class="svc-check">✓</span>
+      </button>
+      <button class="svc-card" data-svc="facebook">
+        <svg viewBox="0 0 24 24" fill="#3b82f6"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9v-2.89h2.54V9.79c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z"/></svg>
+        Facebook
+        <span class="svc-check">✓</span>
+      </button>
     </div>
 
-    <div class="delivery-box">
-      <div class="delivery-label">Code comes by</div>
-      <div class="delivery-tabs">
-        <button class="del-tab active" data-method="call">Call</button>
-        <button class="del-tab" data-method="sms">SMS</button>
+    <div class="card">
+      <div class="section-label">Code comes by</div>
+      <div class="segment">
+        <button class="seg-btn active" data-method="call">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Call
+        </button>
+        <button class="seg-btn" data-method="sms">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          SMS
+        </button>
       </div>
     </div>
 
-    <div class="country-card">
-      <div class="country-top">
-        <div class="country-flag" id="countryLabel">Country not set</div>
-        <button class="country-change" onclick="switchNav('countries', document.querySelectorAll('.nav-item')[1])">Change &gt;</button>
-      </div>
-
-      <div style="margin-top:10px">
-        <div class="delivery-label" style="margin-bottom:0">Prefix &amp; Digits</div>
-        <div class="input-row">
-          <input id="prefixInput" class="prefix-input" placeholder="+..." />
-          <input id="digitsInput" class="number-input" placeholder="Optional digits" />
+    <div class="card">
+      <div class="country-head">
+        <div class="country-info">
+          <div class="flag-badge" id="selectedFlag">🇭🇳</div>
+          <div>
+            <div class="country-name" id="selectedCountry">Honduras</div>
+            <div class="country-meta" id="selectedMeta">+504 • <strong>14,373 in stock</strong></div>
+          </div>
         </div>
+        <button class="change-btn" onclick="switchNav('countries', 1)">Change &gt;</button>
       </div>
 
-      <button class="btn-get" onclick="requestNumbers()">Get numbers</button>
-      <div class="status-msg" id="orderStatus">Worker API যুক্ত করলে লাইভ নম্বর আসবে।</div>
+      <div class="section-label">Prefix</div>
+      <div class="prefix-row">
+        <input id="prefixInput" class="input prefix-input" value="+504" />
+        <input id="digitsInput" class="input flex-1" placeholder="Type digits, like 9397" />
+      </div>
+
+      <div class="tag-row" id="prefixTags"></div>
+
+      <button class="btn-primary" onclick="requestNumbers()">Get 3 numbers</button>
+      <div class="status-note" id="orderStatus">Ready • Instant allocation</div>
     </div>
 
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-val" id="statNumbers">0</div>
-        <div class="stat-sub">numbers today</div>
+      <div class="stat-box">
+        <div class="stat-num" id="statNumbers">0</div>
+        <div class="stat-lbl">numbers today</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-val" id="statCodes">0</div>
-        <div class="stat-sub">codes received</div>
+      <div class="stat-box">
+        <div class="stat-num" id="statCodes">0</div>
+        <div class="stat-lbl">codes received</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-val" id="statCalls">0</div>
-        <div class="stat-sub">calls received</div>
+      <div class="stat-box">
+        <div class="stat-num" id="statCalls">0</div>
+        <div class="stat-lbl">calls received</div>
       </div>
     </div>
 
-    <div class="traffic-header">
-      <div class="traffic-title">Hot right now</div>
-      <div class="traffic-live">Live traffic</div>
+    <div class="row-head">
+      <div class="section-label" style="margin:0">Hot right now</div>
+      <div class="live-badge"><i></i>Live traffic</div>
     </div>
-    <div id="trafficList">
-      <div class="list-item" style="color:var(--muted)">No live traffic feed connected yet.</div>
-    </div>
+    <div id="trafficList"></div>
   </div>
 
   <!-- TAB 2: COUNTRIES -->
   <div id="panel-countries" class="panel">
-    <div class="chk-title">Countries</div>
-    <input id="countrySearch" class="number-input" style="width:100%;margin-bottom:10px" placeholder="Search country or code..." oninput="renderCountries()" />
+    <div class="section-label">Select country</div>
+    <input id="countrySearch" class="input" style="width:100%;margin-bottom:10px" placeholder="Search country or dial code..." oninput="renderCountries()" />
     <div id="countriesList"></div>
   </div>
 
   <!-- TAB 3: CHECKER -->
   <div id="panel-checker" class="panel">
-    <div class="chk-title">Number checker</div>
-    <div class="delivery-label">Checks availability via your Worker API.</div>
-    <div class="country-card" style="margin-top:10px">
-      <div class="radio-group">
-        <label class="radio-opt"><input type="radio" name="checkType" value="pairing" checked /> Pairing code</label>
-        <label class="radio-opt"><input type="radio" name="checkType" value="qr" /> QR code</label>
+    <div class="card">
+      <div style="font-size:16px;font-weight:800">WhatsApp Checker</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">Checks each WhatsApp number you take.</div>
+
+      <div class="radio-row">
+        <label class="radio-card"><input type="radio" name="checkType" value="pairing" checked /> Pairing code</label>
+        <label class="radio-card"><input type="radio" name="checkType" value="qr" /> QR code</label>
       </div>
-      <input id="checkNumberInput" class="number-input" style="width:100%" placeholder="+880..." />
-      <button class="btn-get" onclick="runChecker()">Check number</button>
-      <div class="status-msg" id="checkerStatus"></div>
+
+      <div class="section-label">Your number</div>
+      <input id="checkNumberInput" class="input" style="width:100%;margin-bottom:12px" placeholder="+8801712345678" />
+      <button class="btn-primary" onclick="runChecker()">Get pairing code</button>
+      <div class="status-note" id="checkerStatus"></div>
     </div>
   </div>
 
   <!-- TAB 4: LIVE -->
   <div id="panel-live" class="panel">
-    <div class="chk-title">Live Feed</div>
-    <button class="btn-secondary" style="margin-top:0;margin-bottom:10px" onclick="refreshLiveFeed()">Refresh feed</button>
-    <div id="liveFeedList">
-      <div class="list-item" style="color:var(--muted)">No active numbers or OTP codes yet.</div>
+    <div class="row-head">
+      <div class="section-label" style="margin:0">Live feed</div>
+      <button class="copy-btn" onclick="refreshLiveFeed()">Refresh</button>
     </div>
+    <div id="liveFeedList"></div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
-  <div class="nav-bar">
-    <button class="nav-item active" onclick="switchNav('home', this)">Home</button>
-    <button class="nav-item" onclick="switchNav('countries', this)">Countries</button>
-    <button class="nav-item" onclick="switchNav('checker', this)">Checker</button>
-    <button class="nav-item" onclick="switchNav('live', this)">Live</button>
+  <!-- BOTTOM NAV -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchNav('home', 0)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" onclick="switchNav('countries', 1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Countries
+    </button>
+    <button class="nav-btn" onclick="switchNav('checker', 2)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Checker
+    </button>
+    <button class="nav-btn" onclick="switchNav('live', 3)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Live
+    </button>
   </div>
 
   <script>
-    const WORKER_API_URL = ""; // আপনার Cloudflare Worker / API URL এখানে বসান
+    // Cloudflare Worker / Backend API URL এখানে বসান (ফাঁকা থাকলে ডেমো প্রিভিউ চলবে)
+    const WORKER_API_URL = "";
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -257,174 +617,240 @@
       tg.expand();
       const u = tg.initDataUnsafe?.user;
       if (u) {
-        document.getElementById("tgUser").textContent = u.username ? `@${u.username}` : (u.first_name || u.id);
+        document.getElementById("tgUser").textContent = u.username ? `@${u.username}` : (u.first_name || "User");
       }
     }
+
+    const defaultCountries = [
+      { flag: "🇭🇳", name: "Honduras", prefix: "+504", stock: 14373, traffic: 65, tags: [["9397", "1.8k"], ["9394", "284"], ["9396", "1.2k"], ["9", "9.1k"]] },
+      { flag: "🇵🇸", name: "Palestine", prefix: "+970", stock: 8420, traffic: 20, tags: [["599", "2.1k"], ["598", "1.4k"], ["597", "960"]] },
+      { flag: "🇧🇩", name: "Bangladesh", prefix: "+880", stock: 5120, traffic: 9, tags: [["17", "1.5k"], ["18", "1.1k"], ["19", "840"]] },
+      { flag: "🇮🇩", name: "Indonesia", prefix: "+62", stock: 11240, traffic: 6, tags: [["812", "3.2k"], ["857", "2.0k"], ["896", "1.1k"]] }
+    ];
 
     const state = {
       service: "whatsapp",
       method: "call",
-      country: null,
-      countries: [],
+      countries: [...defaultCountries],
+      selected: defaultCountries[0],
+      activeTag: "9397",
       numbersToday: 0,
       codesReceived: 0,
       callsReceived: 0,
       feed: []
     };
 
-    function switchNav(id, el) {
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      document.getElementById("panel-" + id).classList.add("active");
-      if (el) el.classList.add("active");
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1500);
     }
 
-    document.querySelectorAll(".svc-btn").forEach(btn => {
+    function switchNav(id, idx) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(n => n.classList.remove("active"));
+      document.getElementById("panel-" + id).classList.add("active");
+      document.querySelectorAll(".nav-btn")[idx]?.classList.add("active");
+    }
+
+    document.querySelectorAll(".svc-card").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".svc-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".svc-card").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.service = btn.dataset.svc;
       });
     });
 
-    document.querySelectorAll(".del-tab").forEach(btn => {
+    document.querySelectorAll(".seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".del-tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.method = btn.dataset.method;
       });
     });
 
-    function renderCountries() {
-      const q = document.getElementById("countrySearch").value.trim().toLowerCase();
-      const box = document.getElementById("countriesList");
-      const items = state.countries.filter(c =>
-        !q || c.name.toLowerCase().includes(q) || String(c.prefix).includes(q)
-      );
-      if (!items.length) {
-        box.innerHTML = `<div class="list-item" style="color:var(--muted)">No countries loaded from API.</div>`;
-        return;
-      }
-      box.innerHTML = items.map(c => `
-        <div class="list-item" onclick='selectCountry(${JSON.stringify(c)})'>
-          <span>${c.name} (${c.prefix})</span>
-          <span style="color:var(--muted)">${c.stock ?? "-"}</span>
+    function renderSelectedCountry() {
+      const c = state.selected;
+      document.getElementById("selectedFlag").textContent = c.flag;
+      document.getElementById("selectedCountry").textContent = c.name;
+      document.getElementById("selectedMeta").innerHTML = `${c.prefix} • <strong>${c.stock.toLocaleString()} in stock</strong>`;
+      document.getElementById("prefixInput").value = c.prefix;
+
+      const tagsEl = document.getElementById("prefixTags");
+      tagsEl.innerHTML = (c.tags || []).map(([p, cnt]) => `
+        <button class="prefix-tag ${state.activeTag === p ? "active" : ""}" onclick="pickTag('${p}')">
+          ${p} <span>${cnt}</span>
+        </button>
+      `).join("");
+    }
+
+    function pickTag(p) {
+      state.activeTag = p;
+      document.getElementById("digitsInput").value = p;
+      renderSelectedCountry();
+    }
+
+    function renderTraffic() {
+      const list = document.getElementById("trafficList");
+      list.innerHTML = state.countries.slice(0, 3).map(c => `
+        <div class="traffic-item">
+          <div class="traffic-top">
+            <span>${c.flag} ${c.name}</span>
+            <span>${c.traffic}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${c.traffic}%"></div></div>
         </div>
       `).join("");
     }
 
-    function selectCountry(c) {
-      state.country = c;
-      document.getElementById("countryLabel").textContent = `${c.name} ${c.prefix}`;
-      document.getElementById("prefixInput").value = c.prefix || "";
-      switchNav("home", document.querySelectorAll(".nav-item")[0]);
-    }
-
-    async function loadBootstrapData() {
-      if (!WORKER_API_URL) return;
-      try {
-        const res = await fetch(`${WORKER_API_URL}/bootstrap`);
-        const data = await res.json();
-        if (Array.isArray(data.countries)) {
-          state.countries = data.countries;
-          if (data.countries[0] && !state.country) selectCountry(data.countries[0]);
-          renderCountries();
-        }
-        if (Array.isArray(data.traffic) && data.traffic.length) {
-          document.getElementById("trafficList").innerHTML = data.traffic.map(t => `
-            <div class="traffic-card">
-              <div class="traffic-row"><span>${t.name}</span><span>${t.percent}%</span></div>
-              <div class="progress-track"><div class="progress-fill" style="width:${Number(t.percent) || 0}%"></div></div>
+    function renderCountries() {
+      const q = document.getElementById("countrySearch").value.trim().toLowerCase();
+      const filtered = state.countries.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || c.prefix.includes(q)
+      );
+      document.getElementById("countriesList").innerHTML = filtered.map((c, i) => `
+        <div class="list-row" onclick="selectCountry('${c.name}')">
+          <div class="list-left">
+            <div class="flag-badge">${c.flag}</div>
+            <div>
+              <div class="list-title">${c.name}</div>
+              <div class="list-sub">${c.prefix}</div>
             </div>
-          `).join("");
-        }
-      } catch (_) {}
+          </div>
+          <div class="stock-pill">${c.stock.toLocaleString()}</div>
+        </div>
+      `).join("");
     }
 
-    async function requestNumbers() {
-      const status = document.getElementById("orderStatus");
-      const prefix = document.getElementById("prefixInput").value.trim();
-      const digits = document.getElementById("digitsInput").value.trim();
-      if (!WORKER_API_URL) {
-        status.textContent = "আগে WORKER_API_URL সেট করুন।";
-        return;
-      }
-      status.textContent = "Requesting...";
-      try {
-        const res = await fetch(`${WORKER_API_URL}/get-numbers`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ service: state.service, method: state.method, prefix, digits })
-        });
-        const data = await res.json();
-        if (Array.isArray(data.numbers) && data.numbers.length) {
-          state.numbersToday += data.numbers.length;
-          document.getElementById("statNumbers").textContent = state.numbersToday;
-          data.numbers.forEach(n => state.feed.unshift({ number: n, code: "Waiting..." }));
-          renderLiveFeed();
-          status.textContent = `${data.numbers.length} number(s) received.`;
-        } else {
-          status.textContent = data.message || "No numbers returned.";
-        }
-      } catch (_) {
-        status.textContent = "API request failed.";
-      }
+    function selectCountry(name) {
+      const found = state.countries.find(c => c.name === name);
+      if (!found) return;
+      state.selected = found;
+      state.activeTag = found.tags?.[0]?.[0] || "";
+      document.getElementById("digitsInput").value = state.activeTag;
+      renderSelectedCountry();
+      switchNav("home", 0);
     }
 
-    async function runChecker() {
-      const status = document.getElementById("checkerStatus");
-      const number = document.getElementById("checkNumberInput").value.trim();
-      const mode = document.querySelector('input[name="checkType"]:checked')?.value || "pairing";
-      if (!number) {
-        status.textContent = "নম্বর লিখুন।";
-        return;
-      }
-      if (!WORKER_API_URL) {
-        status.textContent = "আগে WORKER_API_URL সেট করুন।";
-        return;
-      }
-      status.textContent = "Checking...";
-      try {
-        const res = await fetch(`${WORKER_API_URL}/check-number`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ number, mode })
-        });
-        const data = await res.json();
-        status.textContent = data.result || "Checked.";
-      } catch (_) {
-        status.textContent = "Checker API failed.";
-      }
+    function copyText(val) {
+      navigator.clipboard?.writeText(val).catch(() => {});
+      showToast("Copied!");
     }
 
     function renderLiveFeed() {
-      const box = document.getElementById("liveFeedList");
+      const el = document.getElementById("liveFeedList");
       if (!state.feed.length) {
-        box.innerHTML = `<div class="list-item" style="color:var(--muted)">No active numbers or OTP codes yet.</div>`;
+        el.innerHTML = `<div class="list-row"><div class="list-sub">No numbers requested yet.</div></div>`;
         return;
       }
-      box.innerHTML = state.feed.map(item => `
-        <div class="list-item">
-          <span>${item.number}</span>
-          <strong>${item.code || "Waiting"}</strong>
+      el.innerHTML = state.feed.map(item => `
+        <div class="list-row">
+          <div>
+            <div class="list-title">${item.number}</div>
+            <div class="list-sub">${item.service} • ${item.method.toUpperCase()} • ${item.status}</div>
+          </div>
+          <button class="copy-btn" onclick="copyText('${item.number}')">Copy</button>
         </div>
       `).join("");
     }
 
-    async function refreshLiveFeed() {
-      if (!WORKER_API_URL) return;
-      try {
-        const res = await fetch(`${WORKER_API_URL}/live-feed`);
-        const data = await res.json();
-        if (Array.isArray(data.items)) {
-          state.feed = data.items;
-          renderLiveFeed();
+    async function requestNumbers() {
+      const prefix = document.getElementById("prefixInput").value.trim();
+      const digits = document.getElementById("digitsInput").value.trim();
+      const status = document.getElementById("orderStatus");
+
+      if (WORKER_API_URL) {
+        status.textContent = "Allocating numbers...";
+        try {
+          const res = await fetch(`${WORKER_API_URL}/get-numbers`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ service: state.service, method: state.method, prefix, digits })
+          });
+          const data = await res.json();
+          if (Array.isArray(data.numbers) && data.numbers.length) {
+            data.numbers.forEach(n => state.feed.unshift({ number: n, service: state.service, method: state.method, status: "Waiting OTP" }));
+            state.numbersToday += data.numbers.length;
+            document.getElementById("statNumbers").textContent = state.numbersToday;
+            renderLiveFeed();
+            status.textContent = `${data.numbers.length} number(s) ready!`;
+            switchNav("live", 3);
+            return;
+          }
+        } catch (_) {
+          status.textContent = "Worker API connection failed.";
+          return;
         }
-      } catch (_) {}
+      }
+
+      // Demo fallback when WORKER_API_URL is empty
+      const base = (prefix + digits).replace(/\s+/g, "");
+      for (let i = 0; i < 3; i++) {
+        const rand = Math.floor(1000 + Math.random() * 8999);
+        state.feed.unshift({
+          number: `${base}${rand}`,
+          service: state.service,
+          method: state.method,
+          status: "Waiting OTP"
+        });
+      }
+      state.numbersToday += 3;
+      document.getElementById("statNumbers").textContent = state.numbersToday;
+      renderLiveFeed();
+      status.textContent = "3 numbers added to Live feed (Demo)";
+      showToast("3 numbers generated");
+      switchNav("live", 3);
     }
 
+    async function runChecker() {
+      const number = document.getElementById("checkNumberInput").value.trim();
+      const mode = document.querySelector('input[name="checkType"]:checked')?.value || "pairing";
+      const status = document.getElementById("checkerStatus");
+      if (!number) {
+        status.textContent = "Enter a valid number.";
+        return;
+      }
+      if (WORKER_API_URL) {
+        status.textContent = "Checking...";
+        try {
+          const res = await fetch(`${WORKER_API_URL}/check-number`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ number, mode })
+          });
+          const data = await res.json();
+          status.textContent = data.result || "Done.";
+          return;
+        } catch (_) {
+          status.textContent = "Worker API failed.";
+          return;
+        }
+      }
+      status.textContent = `Demo: ${mode.toUpperCase()} request prepared for ${number}`;
+    }
+
+    async function refreshLiveFeed() {
+      if (WORKER_API_URL) {
+        try {
+          const res = await fetch(`${WORKER_API_URL}/live-feed`);
+          const data = await res.json();
+          if (Array.isArray(data.items)) {
+            state.feed = data.items;
+            renderLiveFeed();
+            showToast("Feed updated");
+            return;
+          }
+        } catch (_) {}
+      }
+      showToast("Refreshed");
+    }
+
+    document.getElementById("digitsInput").value = state.activeTag;
+    renderSelectedCountry();
+    renderTraffic();
     renderCountries();
-    loadBootstrapData();
+    renderLiveFeed();
   </script>
 </body>
 </html>
