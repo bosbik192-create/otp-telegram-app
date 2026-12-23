@@ -3,528 +3,428 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OTP Virtual Numbers</title>
+  <title>SMSly Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #090d14;
-      --card: #111827;
-      --card-2: #192234;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #10b981;
-      --danger: #ef4444;
-      --border: #243044;
+      --bg: #0d121c;
+      --card: #151d2a;
+      --card-2: #1f2a3c;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --accent: #f97316;
+      --accent-sec: #2563eb;
+      --border: #232c3f;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #13203a 0%, var(--bg) 52%);
+      background: var(--bg);
       color: var(--text);
-      padding: 14px 14px 92px;
-      min-height: 100vh;
+      padding: 12px 14px 88px;
     }
-    .header {
+    .header-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: linear-gradient(135deg, rgba(59,130,246,0.18), rgba(17,24,39,0.95));
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 16px;
       margin-bottom: 12px;
     }
-    .title { font-size: 16px; font-weight: 700; }
-    .sub { font-size: 12px; color: var(--muted); }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .brand { font-size: 20px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .brand span { color: var(--accent); }
+    .user-pill {
       font-size: 11px;
-      color: #34d399;
-      margin-top: 4px;
-    }
-    .dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #10b981; box-shadow: 0 0 8px #10b981;
-    }
-    .balance-box {
-      text-align: right;
-      background: var(--card-2);
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      min-width: 96px;
-    }
-    .balance-val { font-size: 16px; font-weight: 800; color: #60a5fa; }
-    .search {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 10px;
-      outline: none;
-    }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-    }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--card);
       color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-    .badge {
-      font-size: 11px;
-      padding: 2px 7px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(59, 130, 246, 0.16);
-      color: #93c5fd;
     }
-    .price { font-weight: 800; color: #34d399; font-size: 14px; }
-    .btn {
-      margin-top: 4px;
-      border: 0;
-      border-radius: 10px;
-      padding: 9px;
-      font-weight: 700;
-      color: #fff;
-      background: var(--accent);
-      cursor: pointer;
-    }
-    .btn.green { background: var(--accent-2); }
-    .btn.red { background: var(--danger); }
-    .btn.ghost {
-      background: var(--card-2);
+
+    .service-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .svc-btn {
+      flex: 1;
+      height: 46px;
+      border-radius: 12px;
       border: 1px solid var(--border);
+      background: var(--card);
       color: var(--text);
-    }
-    .panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .panel.active { display: block; }
-    .num-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .otp-box {
-      background: var(--bg);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      text-align: center;
-      margin: 12px 0;
-    }
-    .otp-code {
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: 6px;
-      color: #60a5fa;
-      margin: 4px 0;
-    }
-    .actions-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
+      font-weight: 600;
       font-size: 13px;
-      gap: 8px;
-    }
-    .row:last-child { border-bottom: 0; }
-    .tag {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--card-2);
-      color: #cbd5e1;
-    }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      margin: 6px 0 10px;
-    }
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-80px);
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      transition: transform 0.25s ease;
-      z-index: 50;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-    .nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(17, 24, 39, 0.96);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 8px 12px;
-      gap: 6px;
-    }
-    .nav button {
-      background: transparent;
-      color: var(--muted);
-      border: 0;
-      padding: 9px 4px;
-      border-radius: 12px;
-      font-weight: 700;
       cursor: pointer;
     }
-    .nav button.active {
-      background: var(--card-2);
-      color: var(--text);
+    .svc-btn.active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.16); }
+
+    .delivery-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
     }
+    .delivery-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .delivery-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .del-tab {
+      padding: 8px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--card-2);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .del-tab.active { background: var(--accent-sec); color: #fff; }
+
+    .country-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .country-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .country-flag { font-weight: 700; font-size: 15px; }
+    .country-change { color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; background: none; border: 0; }
+
+    .input-row { display: flex; gap: 6px; margin-top: 6px; }
+    .prefix-input {
+      width: 84px; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 600;
+    }
+    .number-input {
+      flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text);
+    }
+    .btn-get {
+      margin-top: 10px; width: 100%; padding: 12px; border-radius: 10px;
+      border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
+    }
+    .btn-secondary {
+      margin-top: 8px; width: 100%; padding: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 600; cursor: pointer;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; text-align: center;
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: #fff; }
+    .stat-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .traffic-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .traffic-title { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .traffic-live { color: #ef4444; font-size: 12px; font-weight: 700; }
+    .traffic-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 8px;
+    }
+    .traffic-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+    .progress-track { width: 100%; height: 6px; background: var(--card-2); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .chk-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .radio-group { display: flex; gap: 12px; margin: 10px 0; }
+    .radio-opt { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+    }
+    .status-msg { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    .nav-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px; text-align: center; font-size: 11px;
+    }
+    .nav-item { color: var(--muted); cursor: pointer; padding: 4px; border-radius: 8px; border: 0; background: none; }
+    .nav-item.active { color: var(--accent); background: rgba(249, 115, 22, 0.12); }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast">Copied!</div>
+  <div class="header-bar">
+    <div class="brand"><span>SMS</span>ly</div>
+    <div class="user-pill" id="tgUser">Guest</div>
+  </div>
 
-  <div class="header">
-    <div>
-      <div class="title">OTP Virtual Numbers</div>
-      <div class="sub" id="userInfo">Guest User • Live Pool</div>
-      <div class="pill"><span class="dot"></span><span id="poolCount">Stock: 1,420 active</span></div>
+  <!-- TAB 1: HOME -->
+  <div id="panel-home" class="panel active">
+    <div class="service-row" id="serviceRow">
+      <button class="svc-btn active" data-svc="whatsapp">WhatsApp</button>
+      <button class="svc-btn" data-svc="telegram">Telegram</button>
+      <button class="svc-btn" data-svc="facebook">Facebook</button>
     </div>
-    <div class="balance-box">
-      <div class="sub">Balance</div>
-      <div class="balance-val" id="balance">$25.00</div>
+
+    <div class="delivery-box">
+      <div class="delivery-label">Code comes by</div>
+      <div class="delivery-tabs">
+        <button class="del-tab active" data-method="call">Call</button>
+        <button class="del-tab" data-method="sms">SMS</button>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-top">
+        <div class="country-flag" id="countryLabel">Country not set</div>
+        <button class="country-change" onclick="switchNav('countries', document.querySelectorAll('.nav-item')[1])">Change &gt;</button>
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="delivery-label" style="margin-bottom:0">Prefix &amp; Digits</div>
+        <div class="input-row">
+          <input id="prefixInput" class="prefix-input" placeholder="+..." />
+          <input id="digitsInput" class="number-input" placeholder="Optional digits" />
+        </div>
+      </div>
+
+      <button class="btn-get" onclick="requestNumbers()">Get numbers</button>
+      <div class="status-msg" id="orderStatus">Worker API যুক্ত করলে লাইভ নম্বর আসবে।</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val" id="statNumbers">0</div>
+        <div class="stat-sub">numbers today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statCodes">0</div>
+        <div class="stat-sub">codes received</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statCalls">0</div>
+        <div class="stat-sub">calls received</div>
+      </div>
+    </div>
+
+    <div class="traffic-header">
+      <div class="traffic-title">Hot right now</div>
+      <div class="traffic-live">Live traffic</div>
+    </div>
+    <div id="trafficList">
+      <div class="list-item" style="color:var(--muted)">No live traffic feed connected yet.</div>
     </div>
   </div>
 
-  <!-- TAB 1: SERVICES -->
-  <div id="tab-services" class="panel active">
-    <input id="searchInput" class="search" placeholder="সার্ভিস বা দেশ খুঁজুন (যেমন: Telegram, Gmail, BD)..." oninput="renderServices()" />
-    <div class="chips" id="countryChips"></div>
-    <div class="grid" id="servicesGrid"></div>
+  <!-- TAB 2: COUNTRIES -->
+  <div id="panel-countries" class="panel">
+    <div class="chk-title">Countries</div>
+    <input id="countrySearch" class="number-input" style="width:100%;margin-bottom:10px" placeholder="Search country or code..." oninput="renderCountries()" />
+    <div id="countriesList"></div>
   </div>
 
-  <!-- TAB 2: LIVE OTP -->
-  <div id="tab-otp" class="panel">
-    <div class="sub">Active Number</div>
-    <div class="num-bar">
-      <div class="title" id="activeNumber">কোনো নম্বর নেওয়া হয়নি</div>
-      <button class="btn ghost" style="padding:6px 10px;margin:0" onclick="copyText(state.activeOrder?.number)">Copy</button>
-    </div>
-    <div class="otp-box">
-      <div class="sub">Live OTP / Code • <span id="timerText">00:00</span></div>
-      <div class="otp-code" id="otpCode">------</div>
-      <div class="sub" id="otpStatus">অপেক্ষমাণ...</div>
-    </div>
-    <div class="actions-2">
-      <button class="btn green" onclick="checkOtp()">Refresh OTP</button>
-      <button class="btn ghost" onclick="copyText(document.getElementById('otpCode').textContent)">Copy OTP</button>
-    </div>
-    <button class="btn red" style="width:100%;margin-top:8px" onclick="cancelOrder()">Cancel & Refund</button>
-
-    <div style="margin-top:16px">
-      <div class="title" style="font-size:14px;margin-bottom:6px">Orders & Activity</div>
-      <div id="activityList"></div>
+  <!-- TAB 3: CHECKER -->
+  <div id="panel-checker" class="panel">
+    <div class="chk-title">Number checker</div>
+    <div class="delivery-label">Checks availability via your Worker API.</div>
+    <div class="country-card" style="margin-top:10px">
+      <div class="radio-group">
+        <label class="radio-opt"><input type="radio" name="checkType" value="pairing" checked /> Pairing code</label>
+        <label class="radio-opt"><input type="radio" name="checkType" value="qr" /> QR code</label>
+      </div>
+      <input id="checkNumberInput" class="number-input" style="width:100%" placeholder="+880..." />
+      <button class="btn-get" onclick="runChecker()">Check number</button>
+      <div class="status-msg" id="checkerStatus"></div>
     </div>
   </div>
 
-  <!-- TAB 3: WALLET -->
-  <div id="tab-wallet" class="panel">
-    <div class="title" style="margin-bottom:4px">Wallet & Withdraw</div>
-    <div class="sub" style="margin-bottom:10px">Minimum withdraw: $5.00 • Instant queue</div>
-    <label class="sub">Method</label>
-    <select id="payMethod">
-      <option value="USDT (TRC20)">USDT (TRC20)</option>
-      <option value="bKash">bKash</option>
-      <option value="Nagad">Nagad</option>
-    </select>
-    <label class="sub">Address / Account Number</label>
-    <input id="payAccount" placeholder="Wallet address বা নম্বর লিখুন" />
-    <label class="sub">Amount ($)</label>
-    <input id="payAmount" type="number" step="0.01" placeholder="যেমন: 10" />
-    <button class="btn" style="width:100%" onclick="submitWithdraw()">Submit Request</button>
-    <div id="withdrawStatus" class="sub" style="margin-top:10px"></div>
-
-    <div style="margin-top:16px">
-      <div class="title" style="font-size:14px;margin-bottom:6px">Withdraw History</div>
-      <div id="withdrawList"></div>
+  <!-- TAB 4: LIVE -->
+  <div id="panel-live" class="panel">
+    <div class="chk-title">Live Feed</div>
+    <button class="btn-secondary" style="margin-top:0;margin-bottom:10px" onclick="refreshLiveFeed()">Refresh feed</button>
+    <div id="liveFeedList">
+      <div class="list-item" style="color:var(--muted)">No active numbers or OTP codes yet.</div>
     </div>
   </div>
 
-  <div class="nav">
-    <button id="nav-services" class="active" onclick="switchTab('services')">Services</button>
-    <button id="nav-otp" onclick="switchTab('otp')">Live OTP</button>
-    <button id="nav-wallet" onclick="switchTab('wallet')">Wallet</button>
+  <!-- BOTTOM NAVIGATION -->
+  <div class="nav-bar">
+    <button class="nav-item active" onclick="switchNav('home', this)">Home</button>
+    <button class="nav-item" onclick="switchNav('countries', this)">Countries</button>
+    <button class="nav-item" onclick="switchNav('checker', this)">Checker</button>
+    <button class="nav-item" onclick="switchNav('live', this)">Live</button>
   </div>
 
   <script>
+    const WORKER_API_URL = ""; // আপনার Cloudflare Worker / API URL এখানে বসান
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
       const u = tg.initDataUnsafe?.user;
       if (u) {
-        document.getElementById('userInfo').textContent = `${u.first_name || 'User'} (@${u.username || u.id})`;
+        document.getElementById("tgUser").textContent = u.username ? `@${u.username}` : (u.first_name || u.id);
       }
     }
-
-    // পরের ধাপে আপনার Worker API URL এখানে বসাবেন
-    const WORKER_API_URL = "";
 
     const state = {
-      balance: 25.00,
-      selectedCountry: "ALL",
-      activeOrder: null,
-      timerSec: 0,
-      timerId: null,
-      logs: [],
-      withdraws: []
+      service: "whatsapp",
+      method: "call",
+      country: null,
+      countries: [],
+      numbersToday: 0,
+      codesReceived: 0,
+      callsReceived: 0,
+      feed: []
     };
 
-    const services = [
-      { id: 'tg_bd', name: 'Telegram', country: 'Bangladesh', code: '+880', price: 1.50, stock: 210 },
-      { id: 'gm_us', name: 'Gmail', country: 'USA', code: '+1', price: 1.20, stock: 480 },
-      { id: 'wa_id', name: 'WhatsApp', country: 'Indonesia', code: '+62', price: 1.80, stock: 145 },
-      { id: 'ig_uk', name: 'Instagram', country: 'UK', code: '+44', price: 1.40, stock: 95 },
-      { id: 'fb_ph', name: 'Facebook', country: 'Philippines', code: '+63', price: 1.10, stock: 310 },
-      { id: 'tt_vn', name: 'TikTok', country: 'Vietnam', code: '+84', price: 1.60, stock: 180 }
-    ];
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1600);
+    function switchNav(id, el) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("panel-" + id).classList.add("active");
+      if (el) el.classList.add("active");
     }
 
-    function copyText(val) {
-      if (!val || val === '------' || val === 'কোনো নম্বর নেওয়া হয়নি') {
-        showToast('কপি করার মতো কিছু নেই');
-        return;
-      }
-      navigator.clipboard?.writeText(val).catch(() => {});
-      showToast('Copied!');
-    }
-
-    function renderChips() {
-      const countries = ['ALL', ...new Set(services.map(s => s.country))];
-      document.getElementById('countryChips').innerHTML = countries.map(c => `
-        <button class="chip ${state.selectedCountry === c ? 'active' : ''}" onclick="setCountry('${c}')">
-          ${c === 'ALL' ? 'All Countries' : c}
-        </button>
-      `).join('');
-    }
-
-    function setCountry(c) {
-      state.selectedCountry = c;
-      renderChips();
-      renderServices();
-    }
-
-    function updateUI() {
-      document.getElementById('balance').textContent = `$${state.balance.toFixed(2)}`;
-      const totalStock = services.reduce((sum, s) => sum + s.stock, 0);
-      document.getElementById('poolCount').textContent = `Stock: ${totalStock} active`;
-
-      const list = document.getElementById('activityList');
-      list.innerHTML = state.logs.length
-        ? state.logs.map(l => `<div class="row"><span>${l.label}</span><span class="tag">${l.status}</span></div>`).join('')
-        : `<div class="sub">এখনো কোনো লগ নেই।</div>`;
-
-      const wList = document.getElementById('withdrawList');
-      wList.innerHTML = state.withdraws.length
-        ? state.withdraws.map(w => `<div class="row"><span>${w.method} • $${w.amt.toFixed(2)}</span><span class="tag">${w.status}</span></div>`).join('')
-        : `<div class="sub">কোনো উইথড্র হিস্ট্রি নেই।</div>`;
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById(`tab-${tab}`).classList.add('active');
-      document.getElementById(`nav-${tab}`).classList.add('active');
-    }
-
-    function renderServices() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = services.filter(s => {
-        const matchCountry = state.selectedCountry === 'ALL' || s.country === state.selectedCountry;
-        const matchQuery = !q || s.name.toLowerCase().includes(q) || s.country.toLowerCase().includes(q) || s.code.includes(q);
-        return matchCountry && matchQuery;
+    document.querySelectorAll(".svc-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".svc-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.service = btn.dataset.svc;
       });
-      document.getElementById('servicesGrid').innerHTML = filtered.map(s => `
-        <div class="card">
-          <div class="card-top">
-            <span class="badge">${s.code} ${s.country}</span>
-            <span class="price">$${s.price.toFixed(2)}</span>
-          </div>
-          <div class="title">${s.name}</div>
-          <div class="sub">Pool: ${s.stock}</div>
-          <button class="btn" onclick="buyNumber('${s.id}')">Get Number</button>
+    });
+
+    document.querySelectorAll(".del-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".del-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.method = btn.dataset.method;
+      });
+    });
+
+    function renderCountries() {
+      const q = document.getElementById("countrySearch").value.trim().toLowerCase();
+      const box = document.getElementById("countriesList");
+      const items = state.countries.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || String(c.prefix).includes(q)
+      );
+      if (!items.length) {
+        box.innerHTML = `<div class="list-item" style="color:var(--muted)">No countries loaded from API.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(c => `
+        <div class="list-item" onclick='selectCountry(${JSON.stringify(c)})'>
+          <span>${c.name} (${c.prefix})</span>
+          <span style="color:var(--muted)">${c.stock ?? "-"}</span>
         </div>
-      `).join('');
+      `).join("");
     }
 
-    function startTimer(seconds = 300) {
-      clearInterval(state.timerId);
-      state.timerSec = seconds;
-      const tick = () => {
-        const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
-        const s = String(state.timerSec % 60).padStart(2, '0');
-        document.getElementById('timerText').textContent = `${m}:${s}`;
-        if (state.timerSec <= 0) {
-          clearInterval(state.timerId);
-          document.getElementById('otpStatus').textContent = 'সময় শেষ হয়েছে।';
+    function selectCountry(c) {
+      state.country = c;
+      document.getElementById("countryLabel").textContent = `${c.name} ${c.prefix}`;
+      document.getElementById("prefixInput").value = c.prefix || "";
+      switchNav("home", document.querySelectorAll(".nav-item")[0]);
+    }
+
+    async function loadBootstrapData() {
+      if (!WORKER_API_URL) return;
+      try {
+        const res = await fetch(`${WORKER_API_URL}/bootstrap`);
+        const data = await res.json();
+        if (Array.isArray(data.countries)) {
+          state.countries = data.countries;
+          if (data.countries[0] && !state.country) selectCountry(data.countries[0]);
+          renderCountries();
+        }
+        if (Array.isArray(data.traffic) && data.traffic.length) {
+          document.getElementById("trafficList").innerHTML = data.traffic.map(t => `
+            <div class="traffic-card">
+              <div class="traffic-row"><span>${t.name}</span><span>${t.percent}%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${Number(t.percent) || 0}%"></div></div>
+            </div>
+          `).join("");
+        }
+      } catch (_) {}
+    }
+
+    async function requestNumbers() {
+      const status = document.getElementById("orderStatus");
+      const prefix = document.getElementById("prefixInput").value.trim();
+      const digits = document.getElementById("digitsInput").value.trim();
+      if (!WORKER_API_URL) {
+        status.textContent = "আগে WORKER_API_URL সেট করুন।";
+        return;
+      }
+      status.textContent = "Requesting...";
+      try {
+        const res = await fetch(`${WORKER_API_URL}/get-numbers`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ service: state.service, method: state.method, prefix, digits })
+        });
+        const data = await res.json();
+        if (Array.isArray(data.numbers) && data.numbers.length) {
+          state.numbersToday += data.numbers.length;
+          document.getElementById("statNumbers").textContent = state.numbersToday;
+          data.numbers.forEach(n => state.feed.unshift({ number: n, code: "Waiting..." }));
+          renderLiveFeed();
+          status.textContent = `${data.numbers.length} number(s) received.`;
         } else {
-          state.timerSec -= 1;
+          status.textContent = data.message || "No numbers returned.";
         }
-      };
-      tick();
-      state.timerId = setInterval(tick, 1000);
-    }
-
-    function buyNumber(id) {
-      const s = services.find(x => x.id === id);
-      if (!s || s.stock <= 0) return showToast('স্টক নেই');
-      if (state.balance < s.price) return showToast('পর্যাপ্ত ব্যালেন্স নেই');
-
-      state.balance -= s.price;
-      s.stock -= 1;
-      const num = `${s.code} ${Math.floor(100000000 + Math.random() * 899999999)}`;
-      state.activeOrder = { ...s, number: num, code: null };
-      state.logs.unshift({ label: `${s.name} (${num})`, status: 'Waiting OTP' });
-
-      document.getElementById('activeNumber').textContent = `${s.name} — ${num}`;
-      document.getElementById('otpCode').textContent = '------';
-      document.getElementById('otpStatus').textContent = 'SMS/OTP এর জন্য অপেক্ষা করা হচ্ছে...';
-      startTimer(300);
-      renderServices();
-      updateUI();
-      switchTab('otp');
-    }
-
-    async function checkOtp() {
-      if (!state.activeOrder) return showToast('আগে একটি নম্বর নিন');
-      if (WORKER_API_URL) {
-        try {
-          const res = await fetch(`${WORKER_API_URL}/check-otp?number=${encodeURIComponent(state.activeOrder.number)}`);
-          const data = await res.json();
-          if (data.otp) {
-            state.activeOrder.code = data.otp;
-            document.getElementById('otpCode').textContent = data.otp;
-            document.getElementById('otpStatus').textContent = 'OTP রিসিভ হয়েছে!';
-            return;
-          }
-        } catch (e) {
-          document.getElementById('otpStatus').textContent = 'Worker API কানেক্ট করা যায়নি।';
-          return;
-        }
+      } catch (_) {
+        status.textContent = "API request failed.";
       }
-      const demoOtp = String(Math.floor(100000 + Math.random() * 900000));
-      state.activeOrder.code = demoOtp;
-      document.getElementById('otpCode').textContent = demoOtp;
-      document.getElementById('otpStatus').textContent = 'Demo OTP (Worker API যুক্ত করলে রিয়েল কোড আসবে)';
-      state.logs[0] && (state.logs[0].status = `OTP: ${demoOtp}`);
-      updateUI();
     }
 
-    function cancelOrder() {
-      if (!state.activeOrder) return showToast('বাতিল করার মতো নম্বর নেই');
-      const refunded = state.activeOrder.price;
-      const svc = services.find(x => x.id === state.activeOrder.id);
-      if (svc) svc.stock += 1;
-      state.balance += refunded;
-      state.logs.unshift({ label: `Refund ${state.activeOrder.name}`, status: `+$${refunded.toFixed(2)}` });
-      state.activeOrder = null;
-      clearInterval(state.timerId);
-      document.getElementById('timerText').textContent = '00:00';
-      document.getElementById('activeNumber').textContent = 'কোনো নম্বর নেওয়া হয়নি';
-      document.getElementById('otpCode').textContent = '------';
-      document.getElementById('otpStatus').textContent = 'অর্ডার বাতিল ও ব্যালেন্স ফেরত দেওয়া হয়েছে।';
-      renderServices();
-      updateUI();
-    }
-
-    function submitWithdraw() {
-      const method = document.getElementById('payMethod').value;
-      const acc = document.getElementById('payAccount').value.trim();
-      const amt = parseFloat(document.getElementById('payAmount').value);
-      const statusEl = document.getElementById('withdrawStatus');
-
-      if (!acc || isNaN(amt) || amt < 5) {
-        statusEl.textContent = 'সঠিক অ্যাকাউন্ট এবং কমপক্ষে $5.00 দিন।';
+    async function runChecker() {
+      const status = document.getElementById("checkerStatus");
+      const number = document.getElementById("checkNumberInput").value.trim();
+      const mode = document.querySelector('input[name="checkType"]:checked')?.value || "pairing";
+      if (!number) {
+        status.textContent = "নম্বর লিখুন।";
         return;
       }
-      if (amt > state.balance) {
-        statusEl.textContent = 'ব্যালেন্সের চেয়ে বেশি উইথড্র দেওয়া যাবে না।';
+      if (!WORKER_API_URL) {
+        status.textContent = "আগে WORKER_API_URL সেট করুন।";
         return;
       }
-      state.balance -= amt;
-      state.withdraws.unshift({ method, acc, amt, status: 'Pending' });
-      statusEl.textContent = `রিকোয়েস্ট জমা হয়েছে: $${amt.toFixed(2)} (${method})`;
-
-      if (tg) {
-        tg.sendData(JSON.stringify({ type: 'withdraw_request', method, acc, amt }));
+      status.textContent = "Checking...";
+      try {
+        const res = await fetch(`${WORKER_API_URL}/check-number`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ number, mode })
+        });
+        const data = await res.json();
+        status.textContent = data.result || "Checked.";
+      } catch (_) {
+        status.textContent = "Checker API failed.";
       }
-      updateUI();
     }
 
-    renderChips();
-    renderServices();
-    updateUI();
+    function renderLiveFeed() {
+      const box = document.getElementById("liveFeedList");
+      if (!state.feed.length) {
+        box.innerHTML = `<div class="list-item" style="color:var(--muted)">No active numbers or OTP codes yet.</div>`;
+        return;
+      }
+      box.innerHTML = state.feed.map(item => `
+        <div class="list-item">
+          <span>${item.number}</span>
+          <strong>${item.code || "Waiting"}</strong>
+        </div>
+      `).join("");
+    }
+
+    async function refreshLiveFeed() {
+      if (!WORKER_API_URL) return;
+      try {
+        const res = await fetch(`${WORKER_API_URL}/live-feed`);
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          state.feed = data.items;
+          renderLiveFeed();
+        }
+      } catch (_) {}
+    }
+
+    renderCountries();
+    loadBootstrapData();
   </script>
 </body>
 </html>
