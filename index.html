@@ -64,7 +64,6 @@
       box-shadow: 0 4px 14px var(--orange-glow);
     }
 
-    /* Premium Zig-Zag / Lightning Color Animation for Brand Name */
     @keyframes aurexGlow {
       0% {
         color: #ff2a2a;
@@ -213,7 +212,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .seg-btn svg { width: 15px; height: 15px; }
     .seg-btn.active {
       background: var(--blue);
       color: #fff;
@@ -251,7 +249,7 @@
     }
 
     .prefix-row { display: flex; gap: 8px; margin-bottom: 9px; }
-    .input {
+    .input, .textarea {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -261,7 +259,14 @@
       outline: none;
       width: 100%;
     }
-    .input:focus { border-color: var(--blue); }
+    .input:focus, .textarea:focus { border-color: var(--blue); }
+    .textarea {
+      min-height: 130px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
     .prefix-input { width: 82px; font-weight: 700; text-align: center; flex-shrink: 0; }
     .flex-1 { flex: 1; }
 
@@ -298,6 +303,18 @@
     .btn-success {
       background: linear-gradient(135deg, #22c55e, #15803d);
       box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      box-shadow: none;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
     }
     .status-note {
       font-size: 12px;
@@ -423,8 +440,24 @@
     }
 
     .admin-field { margin-bottom: 10px; }
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .mini-pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
 
-    /* Auto-rotating colors ONLY for bottom nav buttons */
     @keyframes navAutoColor {
       0%, 100% {
         background: linear-gradient(135deg, #ef4444, #b91c1c);
@@ -579,7 +612,7 @@
       <div class="tag-row" id="prefixTags"></div>
 
       <button type="button" class="btn-primary" id="getNumbersBtn">Get 3 numbers</button>
-      <div class="status-note" id="orderStatus">Ready • Instant allocation</div>
+      <div class="status-note" id="orderStatus">Ready • Queue stock: <span id="homeQueueCount">0</span></div>
     </div>
 
     <div class="stats-grid">
@@ -640,7 +673,6 @@
 
   <!-- TAB 5: ADMIN PANEL -->
   <div id="panel-admin" class="panel">
-    <!-- Login View -->
     <div id="adminLoginCard" class="card">
       <div style="font-size:17px;font-weight:800;margin-bottom:4px">Admin Login</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:12px">AUREX DYNASTY Control Panel</div>
@@ -656,7 +688,6 @@
       <div class="status-note" id="adminLoginMsg">Authorized admin access only</div>
     </div>
 
-    <!-- Logged-in Admin Controls -->
     <div id="adminDashboard" style="display:none">
       <div class="card">
         <div class="row-head">
@@ -671,7 +702,11 @@
       </div>
 
       <div class="card">
-        <div style="font-size:16px;font-weight:800;margin-bottom:10px">Add Number Manually</div>
+        <div class="row-head">
+          <div style="font-size:16px;font-weight:800">Bulk Queue Upload (5,000 - 50,000+)</div>
+          <span class="mini-pill">Queue: <span id="adminPoolCount">0</span></span>
+        </div>
+
         <div class="admin-field">
           <div class="section-label">Service</div>
           <select id="adminSvcSelect" class="input">
@@ -680,20 +715,44 @@
             <option value="facebook">Facebook</option>
           </select>
         </div>
+
         <div class="admin-field">
-          <div class="section-label">Phone Number (with country code)</div>
-          <input id="adminNumberInput" class="input" placeholder="+8801712345678" />
+          <div class="section-label">Upload Text / CSV File (.txt, .csv)</div>
+          <div class="file-row">
+            <input id="adminFileInput" type="file" accept=".txt,.csv,text/plain" class="input" style="padding:7px" />
+          </div>
         </div>
+
+        <div class="admin-field">
+          <div class="section-label">Or Paste Numbers (1 per line, comma/space separated)</div>
+          <textarea id="adminBulkInput" class="textarea" placeholder="+8801712345678&#10;+8801812345678&#10;+8801912345678"></textarea>
+        </div>
+
         <div class="admin-field">
           <div class="section-label">OTP / Status Note</div>
-          <input id="adminStatusInput" class="input" value="Ready (Admin Added)" />
+          <input id="adminStatusInput" class="input" value="Ready (Queue)" />
         </div>
-        <button type="button" class="btn-primary" id="adminAddNumberBtn">Add Number to Pool</button>
+
+        <div class="admin-field">
+          <label class="radio-card" style="margin:0">
+            <input id="adminDedupCheckbox" type="checkbox" checked />
+            Skip duplicates (existing queue)
+          </label>
+        </div>
+
+        <button type="button" class="btn-primary" id="adminAddBulkBtn">Add All to Queue (FIFO)</button>
+        <div class="btn-row">
+          <button type="button" class="btn-primary btn-secondary" id="adminPopOneBtn">Issue Next 1 (Bot Style)</button>
+          <button type="button" class="btn-primary btn-secondary" style="color:#f87171" id="adminClearQueueBtn">Clear Queue</button>
+        </div>
         <div class="status-note" id="adminActionMsg"></div>
       </div>
 
       <div class="card">
-        <div class="section-label">Admin Added Numbers (<span id="adminPoolCount">0</span>)</div>
+        <div class="row-head">
+          <div class="section-label" style="margin:0">Next in Queue (Preview)</div>
+          <span class="mini-pill" id="queuePreviewMeta">Showing 0</span>
+        </div>
         <div id="adminPoolList"></div>
       </div>
     </div>
@@ -709,7 +768,6 @@
   </nav>
 
   <script>
-    // Updated Admin Credentials
     const ADMIN_EMAIL = "AUREX38@gmail.com";
     const ADMIN_PASS = "admin38panil";
     const WORKER_API_URL = "";
@@ -742,14 +800,190 @@
       callsReceived: 0,
       feed: JSON.parse(localStorage.getItem("aurex_feed") || "[]"),
       balance: parseFloat(localStorage.getItem("aurex_balance") || "0"),
-      adminPool: JSON.parse(localStorage.getItem("aurex_admin_pool") || "[]"),
-      isAdmin: false
+      isAdmin: false,
+      queueCount: 0
     };
 
+    // IndexedDB Queue Storage for 5k-50k+ numbers (FIFO)
+    const DB_NAME = "aurex_dynasty_db";
+    const STORE_NAME = "number_queue";
+    let dbPromise = null;
+
+    function openQueueDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            const store = db.createObjectStore(STORE_NAME, { keyPath: "seq", autoIncrement: true });
+            store.createIndex("service", "service", { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+
+    async function queueCountAll() {
+      const db = await openQueueDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).count();
+        req.onsuccess = () => resolve(req.result || 0);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function queuePeek(limit = 30) {
+      const db = await openQueueDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const rows = [];
+        const req = store.openCursor();
+        req.onsuccess = () => {
+          const cur = req.result;
+          if (cur && rows.length < limit) {
+            rows.push(cur.value);
+            cur.continue();
+          } else {
+            resolve(rows);
+          }
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function queueGetExistingSet(maxScan = 250000) {
+      const db = await openQueueDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const set = new Set();
+        let scanned = 0;
+        const req = store.openCursor();
+        req.onsuccess = () => {
+          const cur = req.result;
+          if (cur && scanned < maxScan) {
+            set.add(`${cur.value.service}|${cur.value.number}`);
+            scanned++;
+            cur.continue();
+          } else {
+            resolve(set);
+          }
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function queueEnqueueBatch(entries, dedup = true, onProgress = null) {
+      const existing = dedup ? await queueGetExistingSet() : null;
+      const db = await openQueueDB();
+      const CHUNK = 2000;
+      let added = 0;
+      let skipped = 0;
+
+      for (let i = 0; i < entries.length; i += CHUNK) {
+        const slice = entries.slice(i, i + CHUNK);
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          for (const item of slice) {
+            const key = `${item.service}|${item.number}`;
+            if (existing && existing.has(key)) {
+              skipped++;
+              continue;
+            }
+            if (existing) existing.add(key);
+            store.add(item);
+            added++;
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        if (onProgress) onProgress(Math.min(i + CHUNK, entries.length), entries.length, added);
+        await new Promise(r => setTimeout(r, 0));
+      }
+      return { added, skipped };
+    }
+
+    async function queuePop(count = 1, preferredService = null) {
+      const db = await openQueueDB();
+      const popped = [];
+      for (let n = 0; n < count; n++) {
+        const item = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          let fallback = null;
+          const req = store.openCursor();
+          req.onsuccess = () => {
+            const cur = req.result;
+            if (!cur) {
+              if (fallback) {
+                const del = store.delete(fallback.key);
+                del.onsuccess = () => resolve(fallback.value);
+                del.onerror = () => reject(del.error);
+              } else {
+                resolve(null);
+              }
+              return;
+            }
+            if (!preferredService || cur.value.service === preferredService) {
+              const val = cur.value;
+              const del = cur.delete();
+              del.onsuccess = () => resolve(val);
+              del.onerror = () => reject(del.error);
+            } else {
+              if (!fallback) fallback = { key: cur.primaryKey, value: cur.value };
+              cur.continue();
+            }
+          };
+          req.onerror = () => reject(req.error);
+        });
+        if (!item) break;
+        popped.push(item);
+      }
+      return popped;
+    }
+
+    async function queueDeleteBySeq(seq) {
+      const db = await openQueueDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).delete(seq);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function queueClearAll() {
+      const db = await openQueueDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function parseNumbersFromText(rawText) {
+      const tokens = (rawText || "").split(/[\r\n,;\t| ]+/);
+      const out = [];
+      for (const t of tokens) {
+        const cleaned = t.trim().replace(/[^\d+]/g, "");
+        const digitsOnly = cleaned.replace(/\D/g, "");
+        if (digitsOnly.length >= 6 && digitsOnly.length <= 18) {
+          out.push(cleaned.startsWith("+") ? cleaned : `+${digitsOnly}`);
+        }
+      }
+      return out;
+    }
+
     function saveLocal() {
-      localStorage.setItem("aurex_feed", JSON.stringify(state.feed));
+      localStorage.setItem("aurex_feed", JSON.stringify(state.feed.slice(0, 200)));
       localStorage.setItem("aurex_balance", String(state.balance));
-      localStorage.setItem("aurex_admin_pool", JSON.stringify(state.adminPool));
     }
 
     function updateBalanceUI() {
@@ -760,12 +994,12 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1500);
+      setTimeout(() => t.classList.remove("show"), 1600);
     }
 
     function updateSelectionFeedback() {
       const label = `Selected: ${state.service.toUpperCase()} • ${state.method.toUpperCase()}`;
-      document.getElementById("orderStatus").textContent = label;
+      document.getElementById("orderStatus").innerHTML = `${label} • Queue: <span id="homeQueueCount">${state.queueCount.toLocaleString()}</span>`;
       showToast(label);
     }
 
@@ -777,6 +1011,7 @@
         b.classList.toggle("active", Boolean(b.getAttribute("onclick")?.includes(targetId)));
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (targetId === "admin" && state.isAdmin) refreshQueueUI();
     }
 
     document.querySelectorAll(".svc-card").forEach(btn => {
@@ -801,7 +1036,8 @@
       const c = state.selected;
       document.getElementById("selectedFlag").textContent = c.flag;
       document.getElementById("selectedCountry").textContent = c.name;
-      document.getElementById("selectedMeta").innerHTML = `${c.prefix} • <strong>${c.stock.toLocaleString()} in stock</strong>`;
+      const stockTotal = c.stock + state.queueCount;
+      document.getElementById("selectedMeta").innerHTML = `${c.prefix} • <strong>${stockTotal.toLocaleString()} in stock</strong>`;
       document.getElementById("prefixInput").value = c.prefix;
 
       const tagsEl = document.getElementById("prefixTags");
@@ -850,7 +1086,7 @@
                 <div class="list-sub">${c.prefix}</div>
               </div>
             </div>
-            <div class="stock-pill">${c.stock.toLocaleString()}</div>
+            <div class="stock-pill">${(c.stock + state.queueCount).toLocaleString()}</div>
           `;
           row.addEventListener("click", () => {
             state.selected = c;
@@ -870,7 +1106,7 @@
         el.innerHTML = `<div class="list-row"><div class="list-sub">No numbers requested yet.</div></div>`;
         return;
       }
-      state.feed.forEach(item => {
+      state.feed.slice(0, 100).forEach(item => {
         const row = document.createElement("div");
         row.className = "list-row";
         row.innerHTML = `
@@ -889,34 +1125,49 @@
       });
     }
 
-    function renderAdminPool() {
+    async function refreshQueueUI() {
+      try {
+        state.queueCount = await queueCountAll();
+      } catch (_) {
+        state.queueCount = 0;
+      }
+      const homeCount = document.getElementById("homeQueueCount");
+      if (homeCount) homeCount.textContent = state.queueCount.toLocaleString();
+      renderSelectedCountry();
+      renderCountries();
+
       const countEl = document.getElementById("adminPoolCount");
       const listEl = document.getElementById("adminPoolList");
-      countEl.textContent = state.adminPool.length;
-      if (!state.adminPool.length) {
-        listEl.innerHTML = `<div class="list-sub">No custom numbers added yet.</div>`;
+      const metaEl = document.getElementById("queuePreviewMeta");
+      if (!countEl || !listEl) return;
+
+      countEl.textContent = state.queueCount.toLocaleString();
+      const preview = await queuePeek(25);
+      if (metaEl) metaEl.textContent = `Showing ${preview.length} of ${state.queueCount.toLocaleString()}`;
+
+      if (!preview.length) {
+        listEl.innerHTML = `<div class="list-sub">Queue is empty. Upload .txt/.csv or paste numbers above.</div>`;
         return;
       }
-      listEl.innerHTML = state.adminPool.map((item, idx) => `
+      listEl.innerHTML = preview.map(item => `
         <div class="list-row" style="margin-bottom:6px">
           <div>
-            <div class="list-title">${item.number}</div>
-            <div class="list-sub">${item.service.toUpperCase()} • ${item.status}</div>
+            <div class="list-title">#${item.seq} • ${item.number}</div>
+            <div class="list-sub">${String(item.service).toUpperCase()} • ${item.status}</div>
           </div>
-          <button type="button" class="copy-btn" style="color:#f87171" onclick="deleteAdminNumber(${idx})">Del</button>
+          <button type="button" class="copy-btn" style="color:#f87171" onclick="deleteQueuedNumber(${item.seq})">Del</button>
         </div>
       `).join("");
     }
 
-    window.deleteAdminNumber = function(idx) {
-      state.adminPool.splice(idx, 1);
-      saveLocal();
-      renderAdminPool();
-      showToast("Deleted");
+    window.deleteQueuedNumber = async function(seq) {
+      await queueDeleteBySeq(seq);
+      await refreshQueueUI();
+      showToast("Removed from queue");
     };
 
-    // Admin Login Logic
-    document.getElementById("adminLoginBtn").addEventListener("click", () => {
+    // Admin Login
+    document.getElementById("adminLoginBtn").addEventListener("click", async () => {
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPass").value.trim();
       const msg = document.getElementById("adminLoginMsg");
@@ -926,7 +1177,7 @@
         document.getElementById("adminLoginCard").style.display = "none";
         document.getElementById("adminDashboard").style.display = "block";
         document.getElementById("adminBalanceInput").value = state.balance;
-        renderAdminPool();
+        await refreshQueueUI();
         showToast("Admin Logged In!");
       } else {
         msg.textContent = "Invalid Gmail or Password!";
@@ -950,23 +1201,87 @@
       showToast(`Balance updated: ৳${val.toFixed(2)}`);
     });
 
-    document.getElementById("adminAddNumberBtn").addEventListener("click", () => {
-      const service = document.getElementById("adminSvcSelect").value;
-      const number = document.getElementById("adminNumberInput").value.trim();
-      const status = document.getElementById("adminStatusInput").value.trim() || "Ready";
-      if (!number) return showToast("Enter a number");
-
-      const entry = { number, service, method: state.method, status };
-      state.adminPool.unshift(entry);
-      state.feed.unshift(entry);
-      saveLocal();
-      renderAdminPool();
-      renderLiveFeed();
-      document.getElementById("adminNumberInput").value = "";
-      document.getElementById("adminActionMsg").textContent = `Added ${number} to ${service}!`;
-      showToast("Number Added!");
+    // File upload into bulk textarea
+    document.getElementById("adminFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const msgEl = document.getElementById("adminActionMsg");
+      msgEl.textContent = `Reading ${file.name}...`;
+      const text = await file.text();
+      document.getElementById("adminBulkInput").value = text;
+      const count = parseNumbersFromText(text).length;
+      msgEl.textContent = `Loaded ${file.name} (${count.toLocaleString()} valid numbers detected). Click "Add All to Queue".`;
+      showToast(`${count.toLocaleString()} numbers ready`);
     });
 
+    // Add bulk numbers into IndexedDB FIFO queue
+    document.getElementById("adminAddBulkBtn").addEventListener("click", async () => {
+      const service = document.getElementById("adminSvcSelect").value;
+      const rawText = document.getElementById("adminBulkInput").value;
+      const status = document.getElementById("adminStatusInput").value.trim() || "Ready (Queue)";
+      const dedup = document.getElementById("adminDedupCheckbox").checked;
+      const msgEl = document.getElementById("adminActionMsg");
+      const btn = document.getElementById("adminAddBulkBtn");
+
+      const parsed = parseNumbersFromText(rawText);
+      if (!parsed.length) return showToast("No valid numbers found");
+
+      btn.disabled = true;
+      msgEl.textContent = `Processing 0 / ${parsed.length.toLocaleString()}...`;
+
+      const entries = parsed.map(number => ({
+        number,
+        service,
+        method: state.method,
+        status,
+        addedAt: Date.now()
+      }));
+
+      try {
+        const res = await queueEnqueueBatch(entries, dedup, (done, total, added) => {
+          msgEl.textContent = `Importing ${done.toLocaleString()} / ${total.toLocaleString()} (Added: ${added.toLocaleString()})...`;
+        });
+        document.getElementById("adminBulkInput").value = "";
+        document.getElementById("adminFileInput").value = "";
+        await refreshQueueUI();
+        msgEl.textContent = `Added ${res.added.toLocaleString()} numbers (Skipped dupes: ${res.skipped.toLocaleString()}). Total queue: ${state.queueCount.toLocaleString()}`;
+        showToast(`Queued ${res.added.toLocaleString()} numbers!`);
+      } catch (err) {
+        msgEl.textContent = `Queue error: ${err?.message || "Failed"}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Issue next 1 number from queue (Bot-like sequential dispatch)
+    document.getElementById("adminPopOneBtn").addEventListener("click", async () => {
+      const service = document.getElementById("adminSvcSelect").value;
+      const popped = await queuePop(1, service);
+      if (!popped.length) return showToast("Queue is empty for this service");
+      const item = popped[0];
+      state.feed.unshift({
+        number: item.number,
+        service: item.service,
+        method: item.method || state.method,
+        status: "Issued (Queue)"
+      });
+      state.numbersToday += 1;
+      document.getElementById("statNumbers").textContent = state.numbersToday;
+      saveLocal();
+      renderLiveFeed();
+      await refreshQueueUI();
+      document.getElementById("adminActionMsg").textContent = `Issued next number: ${item.number}`;
+      showToast(`Issued ${item.number}`);
+    });
+
+    document.getElementById("adminClearQueueBtn").addEventListener("click", async () => {
+      await queueClearAll();
+      await refreshQueueUI();
+      document.getElementById("adminActionMsg").textContent = "Queue cleared.";
+      showToast("Queue cleared");
+    });
+
+    // User-side Get Numbers (uses queued numbers first, then fallback)
     async function requestNumbers() {
       const prefix = document.getElementById("prefixInput").value.trim();
       const digits = document.getElementById("digitsInput").value.trim();
@@ -997,6 +1312,26 @@
         }
       }
 
+      const queued = await queuePop(3, state.service);
+      if (queued.length > 0) {
+        queued.forEach(q => {
+          state.feed.unshift({
+            number: q.number,
+            service: q.service,
+            method: state.method,
+            status: "Assigned from Queue"
+          });
+        });
+        state.numbersToday += queued.length;
+        document.getElementById("statNumbers").textContent = state.numbersToday;
+        saveLocal();
+        renderLiveFeed();
+        await refreshQueueUI();
+        showToast(`${queued.length} queued number(s) assigned`);
+        switchNav("live");
+        return;
+      }
+
       const base = (prefix + digits).replace(/\s+/g, "");
       for (let i = 0; i < 3; i++) {
         const rand = Math.floor(1000 + Math.random() * 8999);
@@ -1006,7 +1341,6 @@
       document.getElementById("statNumbers").textContent = state.numbersToday;
       saveLocal();
       renderLiveFeed();
-      status.textContent = "3 numbers added to Live feed (Demo)";
       showToast("3 numbers generated");
       switchNav("live");
     }
@@ -1052,6 +1386,7 @@
           }
         } catch (_) {}
       }
+      renderLiveFeed();
       showToast("Refreshed");
     }
 
@@ -1066,6 +1401,7 @@
     renderTraffic();
     renderCountries();
     renderLiveFeed();
+    refreshQueueUI();
   </script>
 </body>
 </html>
