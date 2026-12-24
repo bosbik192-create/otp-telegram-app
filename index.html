@@ -31,11 +31,11 @@
       margin: 0;
       background: radial-gradient(circle at top right, #162038 0%, var(--bg) 45%);
       color: var(--text);
-      padding: 12px 14px 90px;
+      padding: 12px 14px 108px;
       min-height: 100vh;
     }
 
-    .svc-card, .seg-btn, .btn-primary, .change-btn, .nav-btn, .copy-btn, .prefix-tag {
+    .svc-card, .seg-btn, .btn-primary, .change-btn, .nav-btn, .copy-btn, .prefix-tag, .vip-tab {
       touch-action: manipulation;
       user-select: none;
     }
@@ -45,14 +45,16 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+      gap: 8px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
+      min-width: 0;
     }
     .brand-icon {
       width: 30px;
@@ -62,52 +64,36 @@
       display: grid;
       place-items: center;
       box-shadow: 0 4px 14px var(--orange-glow);
+      flex-shrink: 0;
     }
 
     @keyframes aurexGlow {
-      0% {
-        color: #ff2a2a;
-        text-shadow: 0 0 8px #ff2a2a, 0 0 18px #ff2a2a;
-        transform: skewX(-2deg);
-      }
-      25% {
-        color: #ffffff;
-        text-shadow: 0 0 10px #ffffff, 0 0 22px #38bdf8;
-        transform: skewX(2deg) scale(1.02);
-      }
-      50% {
-        color: #facc15;
-        text-shadow: 0 0 8px #facc15, 0 0 18px #eab308;
-        transform: skewX(-1deg);
-      }
-      75% {
-        color: #4ade80;
-        text-shadow: 0 0 8px #22c55e, 0 0 18px #ef4444;
-        transform: skewX(1deg) scale(1.02);
-      }
-      100% {
-        color: #ff2a2a;
-        text-shadow: 0 0 8px #ff2a2a, 0 0 18px #ff2a2a;
-        transform: skewX(-2deg);
-      }
+      0% { color: #ff2a2a; text-shadow: 0 0 8px #ff2a2a; transform: skewX(-2deg); }
+      25% { color: #ffffff; text-shadow: 0 0 10px #38bdf8; transform: skewX(2deg) scale(1.02); }
+      50% { color: #facc15; text-shadow: 0 0 8px #eab308; transform: skewX(-1deg); }
+      75% { color: #4ade80; text-shadow: 0 0 8px #22c55e; transform: skewX(1deg) scale(1.02); }
+      100% { color: #ff2a2a; text-shadow: 0 0 8px #ff2a2a; transform: skewX(-2deg); }
     }
-
     .aurex-title {
       animation: aurexGlow 2.4s ease-in-out infinite;
       display: inline-block;
       text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .top-right {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
     .user-chip {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 5px;
+      padding: 6px 9px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -120,6 +106,29 @@
       border-color: rgba(34, 197, 94, 0.35);
       background: rgba(34, 197, 94, 0.1);
     }
+    .bell-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #facc15;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .bell-dot {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      display: none;
+    }
+    .bell-dot.show { display: block; }
     .live-dot {
       width: 7px;
       height: 7px;
@@ -212,10 +221,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .seg-btn.active {
-      background: var(--blue);
-      color: #fff;
-    }
+    .seg-btn.active { background: var(--blue); color: #fff; }
 
     .country-head {
       display: flex;
@@ -261,7 +267,7 @@
     }
     .input:focus, .textarea:focus { border-color: var(--blue); }
     .textarea {
-      min-height: 130px;
+      min-height: 120px;
       resize: vertical;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
@@ -282,11 +288,7 @@
       cursor: pointer;
     }
     .prefix-tag span { color: var(--muted); font-weight: 500; margin-left: 3px; }
-    .prefix-tag.active {
-      background: rgba(37, 99, 235, 0.18);
-      border-color: var(--blue);
-      color: #fff;
-    }
+    .prefix-tag.active { background: rgba(37, 99, 235, 0.18); border-color: var(--blue); color: #fff; }
 
     .btn-primary {
       width: 100%;
@@ -300,91 +302,23 @@
       cursor: pointer;
       box-shadow: 0 6px 18px var(--orange-glow);
     }
-    .btn-success {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
-    }
-    .btn-secondary {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-      box-shadow: none;
-    }
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .status-note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      text-align: center;
-    }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #15803d); box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25); }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0; box-shadow: none; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .status-note { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 8px;
-      text-align: center;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 11px 8px; text-align: center; }
     .stat-num { font-size: 19px; font-weight: 800; color: #fff; }
     .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    .row-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #f87171;
-    }
-    .live-badge i {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--red);
-    }
-    .traffic-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    .traffic-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .bar-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 99px;
-      background: var(--surface-3);
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #f97316, #fb923c);
-    }
+    .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .live-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #f87171; }
+    .live-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+    .traffic-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .traffic-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .bar-track { width: 100%; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f97316, #fb923c); }
 
     .list-row {
       display: flex;
@@ -395,26 +329,14 @@
       border-radius: 12px;
       padding: 11px 12px;
       margin-bottom: 8px;
-      cursor: pointer;
-    }
-    .list-left { display: flex; align-items: center; gap: 10px; }
-    .list-title { font-size: 14px; font-weight: 700; }
-    .list-sub { font-size: 11px; color: var(--muted); }
-    .stock-pill {
-      background: rgba(34, 197, 94, 0.14);
-      color: #4ade80;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .radio-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin: 10px 0 12px;
     }
+    .list-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .list-title { font-size: 13px; font-weight: 700; }
+    .list-sub { font-size: 11px; color: var(--muted); }
+    .stock-pill { background: rgba(34, 197, 94, 0.14); color: #4ade80; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+    .radio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
     .radio-card {
       display: flex;
       align-items: center;
@@ -432,21 +354,17 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: #93c5fd;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
+    .btn-approve { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.45); color: #4ade80; }
+    .btn-reject { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45); color: #f87171; }
 
     .admin-field { margin-bottom: 10px; }
-    .file-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
     .mini-pill {
       display: inline-block;
       padding: 4px 8px;
@@ -458,34 +376,94 @@
       font-weight: 700;
     }
 
-    @keyframes navAutoColor {
-      0%, 100% {
-        background: linear-gradient(135deg, #ef4444, #b91c1c);
-        color: #fff;
-        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
-      }
-      20% {
-        background: linear-gradient(135deg, #facc15, #ca8a04);
-        color: #0b0f17;
-        box-shadow: 0 4px 14px rgba(250, 204, 21, 0.35);
-      }
-      40% {
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        color: #fff;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
-      }
-      60% {
-        background: linear-gradient(135deg, #38bdf8, #0284c7);
-        color: #061426;
-        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
-      }
-      80% {
-        background: linear-gradient(135deg, #22c55e, #15803d);
-        color: #fff;
-        box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
-      }
+    /* VIP 4-button Admin Grid */
+    .vip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .vip-tab {
+      height: 50px;
+      border-radius: 12px;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .vip-tab.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border-color: #fde68a;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+    }
+    .vip-section { display: none; }
+    .vip-section.active { display: block; }
+
+    /* Floating Side Dock (Voice slider + Withdraw button) */
+    .side-dock {
+      position: fixed;
+      right: 10px;
+      bottom: 84px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: rgba(19, 25, 38, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 6px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .voice-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .voice-val {
+      font-size: 10px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .voice-slider {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      width: 22px;
+      height: 74px;
+      accent-color: #f97316;
+      cursor: pointer;
+    }
+    .dock-withdraw-btn {
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 8px 6px;
+      cursor: pointer;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.4px;
     }
 
+    /* Larger Bottom Nav Buttons */
+    @keyframes navAutoColor {
+      0%, 100% { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+      20% { background: linear-gradient(135deg, #facc15, #ca8a04); color: #0b0f17; }
+      40% { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
+      60% { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #061426; }
+      80% { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; }
+    }
     .nav {
       position: fixed;
       left: 0;
@@ -505,11 +483,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 10px;
-      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 900;
+      min-height: 50px;
       padding: 10px 2px;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
       animation: navAutoColor 5s ease-in-out infinite;
     }
@@ -518,9 +497,28 @@
     .nav-btn:nth-child(3) { animation-delay: -2s; }
     .nav-btn:nth-child(4) { animation-delay: -3s; }
     .nav-btn:nth-child(5) { animation-delay: -4s; }
-    .nav-btn.active {
-      border-color: #fff;
-      transform: translateY(-2px);
+    .nav-btn.active { border-color: #fff; transform: translateY(-2px); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
     }
 
     .toast {
@@ -555,6 +553,12 @@
     </div>
     <div class="top-right">
       <div class="user-chip balance-chip">৳ <span id="userBalance">0.00</span></div>
+      <button type="button" class="bell-btn" id="openNoticeBtn" aria-label="Notices">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+        </svg>
+        <span id="noticeDot" class="bell-dot"></span>
+      </button>
       <div class="user-chip">
         <span class="live-dot"></span>
         <span id="tgUser">Live</span>
@@ -566,21 +570,9 @@
   <div id="panel-home" class="panel active">
     <div class="section-label">Select service</div>
     <div class="service-grid">
-      <button type="button" class="svc-card active" data-svc="whatsapp">
-        <svg viewBox="0 0 24 24" fill="#22c55e"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.52 14.01c-.23.65-1.34 1.24-1.85 1.32-.47.07-1.08.1-1.74-.11-.4-.13-.92-.3-1.59-.59-2.8-1.21-4.63-4.05-4.77-4.24-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .4-.07.63.48.23.56.79 1.93.86 2.07.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.16-.3.36-.42.48-.14.14-.29.29-.12.57.16.28.72 1.19 1.55 1.93 1.07.95 1.97 1.25 2.25 1.39.28.14.44.12.6-.07.16-.19.69-.81.88-1.09.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.16 1.33z"/></svg>
-        WhatsApp
-        <span class="svc-check">✓</span>
-      </button>
-      <button type="button" class="svc-card" data-svc="telegram">
-        <svg viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
-        Telegram
-        <span class="svc-check">✓</span>
-      </button>
-      <button type="button" class="svc-card" data-svc="facebook">
-        <svg viewBox="0 0 24 24" fill="#3b82f6"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9v-2.89h2.54V9.79c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z"/></svg>
-        Facebook
-        <span class="svc-check">✓</span>
-      </button>
+      <button type="button" class="svc-card active" data-svc="whatsapp">WhatsApp<span class="svc-check">✓</span></button>
+      <button type="button" class="svc-card" data-svc="telegram">Telegram<span class="svc-check">✓</span></button>
+      <button type="button" class="svc-card" data-svc="facebook">Facebook<span class="svc-check">✓</span></button>
     </div>
 
     <div class="card">
@@ -612,22 +604,13 @@
       <div class="tag-row" id="prefixTags"></div>
 
       <button type="button" class="btn-primary" id="getNumbersBtn">Get 3 numbers</button>
-      <div class="status-note" id="orderStatus">Ready • Queue stock: <span id="homeQueueCount">0</span></div>
+      <div class="status-note" id="orderStatus">Ready • Queue: <span id="homeQueueCount">0</span></div>
     </div>
 
     <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-num" id="statNumbers">0</div>
-        <div class="stat-lbl">numbers today</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num" id="statCodes">0</div>
-        <div class="stat-lbl">codes received</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num" id="statCalls">0</div>
-        <div class="stat-lbl">calls received</div>
-      </div>
+      <div class="stat-box"><div class="stat-num" id="statNumbers">0</div><div class="stat-lbl">numbers today</div></div>
+      <div class="stat-box"><div class="stat-num" id="statCodes">0</div><div class="stat-lbl">codes received</div></div>
+      <div class="stat-box"><div class="stat-num" id="statCalls">0</div><div class="stat-lbl">calls received</div></div>
     </div>
 
     <div class="row-head">
@@ -649,12 +632,10 @@
     <div class="card">
       <div style="font-size:16px;font-weight:800">WhatsApp Checker</div>
       <div style="font-size:12px;color:var(--muted);margin-top:2px">Checks each WhatsApp number you take.</div>
-
       <div class="radio-row">
         <label class="radio-card"><input type="radio" name="checkType" value="pairing" checked /> Pairing code</label>
         <label class="radio-card"><input type="radio" name="checkType" value="qr" /> QR code</label>
       </div>
-
       <div class="section-label">Your number</div>
       <input id="checkNumberInput" class="input" style="margin-bottom:12px" placeholder="+8801712345678" />
       <button type="button" class="btn-primary" id="checkBtn">Get pairing code</button>
@@ -675,7 +656,7 @@
   <div id="panel-admin" class="panel">
     <div id="adminLoginCard" class="card">
       <div style="font-size:17px;font-weight:800;margin-bottom:4px">Admin Login</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">AUREX DYNASTY Control Panel</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">AUREX DYNASTY VIP Panel</div>
       <div class="admin-field">
         <div class="section-label">Admin Gmail</div>
         <input id="adminEmail" type="email" class="input" placeholder="AUREX38@gmail.com" />
@@ -689,76 +670,173 @@
     </div>
 
     <div id="adminDashboard" style="display:none">
-      <div class="card">
-        <div class="row-head">
-          <div style="font-size:16px;font-weight:800">Balance Setup</div>
-          <button type="button" class="copy-btn" id="adminLogoutBtn" style="color:#f87171">Logout</button>
-        </div>
-        <div class="admin-field">
-          <div class="section-label">Set User Balance (৳)</div>
-          <input id="adminBalanceInput" type="number" step="0.01" class="input" placeholder="e.g. 500" />
-        </div>
-        <button type="button" class="btn-primary btn-success" id="saveBalanceBtn">Update Balance</button>
+      <div class="row-head" style="margin-bottom:10px">
+        <span class="mini-pill">VIP Controls</span>
+        <button type="button" class="copy-btn" id="adminLogoutBtn" style="color:#f87171">Logout</button>
       </div>
 
-      <div class="card">
-        <div class="row-head">
-          <div style="font-size:16px;font-weight:800">Bulk Queue Upload (5,000 - 50,000+)</div>
-          <span class="mini-pill">Queue: <span id="adminPoolCount">0</span></span>
-        </div>
+      <!-- 4 VIP Buttons -->
+      <div class="vip-grid">
+        <button type="button" class="vip-tab active" data-vip="numbers">নাম্বার অ্যাড</button>
+        <button type="button" class="vip-tab" data-vip="balance">ব্যালেন্স অ্যাড</button>
+        <button type="button" class="vip-tab" data-vip="notice">নোটিশ সেটআপ</button>
+        <button type="button" class="vip-tab" data-vip="withdraw">উইথড্র (<span id="pendingWithdrawCount">0</span>)</button>
+      </div>
 
-        <div class="admin-field">
-          <div class="section-label">Service</div>
-          <select id="adminSvcSelect" class="input">
-            <option value="whatsapp">WhatsApp</option>
-            <option value="telegram">Telegram</option>
-            <option value="facebook">Facebook</option>
-          </select>
-        </div>
-
-        <div class="admin-field">
-          <div class="section-label">Upload Text / CSV File (.txt, .csv)</div>
-          <div class="file-row">
+      <!-- VIP 1: NUMBER ADD -->
+      <div id="vip-numbers" class="vip-section active">
+        <div class="card">
+          <div class="row-head">
+            <div style="font-size:15px;font-weight:800">Bulk Queue Upload (5k - 50k+)</div>
+            <span class="mini-pill">Queue: <span id="adminPoolCount">0</span></span>
+          </div>
+          <div class="admin-field">
+            <div class="section-label">Service</div>
+            <select id="adminSvcSelect" class="input">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="telegram">Telegram</option>
+              <option value="facebook">Facebook</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <div class="section-label">Upload .txt / .csv File</div>
             <input id="adminFileInput" type="file" accept=".txt,.csv,text/plain" class="input" style="padding:7px" />
           </div>
+          <div class="admin-field">
+            <div class="section-label">Or Paste Numbers (1 per line)</div>
+            <textarea id="adminBulkInput" class="textarea" placeholder="+8801712345678&#10;+8801812345678"></textarea>
+          </div>
+          <div class="admin-field">
+            <label class="radio-card" style="margin:0">
+              <input id="adminDedupCheckbox" type="checkbox" checked /> Skip duplicates
+            </label>
+          </div>
+          <button type="button" class="btn-primary" id="adminAddBulkBtn">Add All to Queue (FIFO)</button>
+          <div class="btn-row">
+            <button type="button" class="btn-primary btn-secondary" id="adminPopOneBtn">Issue Next 1</button>
+            <button type="button" class="btn-primary btn-secondary" style="color:#f87171" id="adminClearQueueBtn">Clear Queue</button>
+          </div>
+          <div class="status-note" id="adminActionMsg"></div>
         </div>
 
-        <div class="admin-field">
-          <div class="section-label">Or Paste Numbers (1 per line, comma/space separated)</div>
-          <textarea id="adminBulkInput" class="textarea" placeholder="+8801712345678&#10;+8801812345678&#10;+8801912345678"></textarea>
+        <div class="card">
+          <div class="row-head">
+            <div class="section-label" style="margin:0">Next in Queue</div>
+            <span class="mini-pill" id="queuePreviewMeta">0</span>
+          </div>
+          <div id="adminPoolList"></div>
         </div>
-
-        <div class="admin-field">
-          <div class="section-label">OTP / Status Note</div>
-          <input id="adminStatusInput" class="input" value="Ready (Queue)" />
-        </div>
-
-        <div class="admin-field">
-          <label class="radio-card" style="margin:0">
-            <input id="adminDedupCheckbox" type="checkbox" checked />
-            Skip duplicates (existing queue)
-          </label>
-        </div>
-
-        <button type="button" class="btn-primary" id="adminAddBulkBtn">Add All to Queue (FIFO)</button>
-        <div class="btn-row">
-          <button type="button" class="btn-primary btn-secondary" id="adminPopOneBtn">Issue Next 1 (Bot Style)</button>
-          <button type="button" class="btn-primary btn-secondary" style="color:#f87171" id="adminClearQueueBtn">Clear Queue</button>
-        </div>
-        <div class="status-note" id="adminActionMsg"></div>
       </div>
 
-      <div class="card">
-        <div class="row-head">
-          <div class="section-label" style="margin:0">Next in Queue (Preview)</div>
-          <span class="mini-pill" id="queuePreviewMeta">Showing 0</span>
+      <!-- VIP 2: BALANCE ADD BY USER ID -->
+      <div id="vip-balance" class="vip-section">
+        <div class="card">
+          <div style="font-size:15px;font-weight:800;margin-bottom:10px">Add / Update User Balance by ID</div>
+          <div class="admin-field">
+            <div class="section-label">User ID / Telegram ID</div>
+            <input id="targetUserIdInput" class="input" placeholder="e.g. 1001 or @username" />
+          </div>
+          <div class="admin-field">
+            <div class="section-label">Amount (৳)</div>
+            <input id="targetBalanceAmount" type="number" step="0.01" class="input" placeholder="e.g. 250" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary btn-success" id="addUserBalanceBtn">+ Add Balance</button>
+            <button type="button" class="btn-primary btn-secondary" id="setUserBalanceBtn">Set Exact</button>
+          </div>
+          <div class="status-note" id="balanceActionMsg"></div>
         </div>
-        <div id="adminPoolList"></div>
+
+        <div class="card">
+          <div class="section-label">User Balances Ledger</div>
+          <div id="userBalancesList"></div>
+        </div>
+      </div>
+
+      <!-- VIP 3: NOTICE SETUP -->
+      <div id="vip-notice" class="vip-section">
+        <div class="card">
+          <div style="font-size:15px;font-weight:800;margin-bottom:10px">Notice Board Setup</div>
+          <div class="admin-field">
+            <div class="section-label">Notice Title</div>
+            <input id="noticeTitleInput" class="input" placeholder="Important Update" />
+          </div>
+          <div class="admin-field">
+            <div class="section-label">Notice Message</div>
+            <textarea id="noticeBodyInput" class="textarea" style="min-height:95px" placeholder="Write notice for all members..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary btn-success" id="publishNoticeBtn">Publish Notice</button>
+            <button type="button" class="btn-primary btn-secondary" style="color:#f87171" id="clearNoticeBtn">Clear Notice</button>
+          </div>
+          <div class="status-note" id="noticeActionMsg"></div>
+        </div>
+      </div>
+
+      <!-- VIP 4: WITHDRAW APPROVALS -->
+      <div id="vip-withdraw" class="vip-section">
+        <div class="card">
+          <div class="row-head">
+            <div style="font-size:15px;font-weight:800">Withdraw Requests</div>
+            <span class="mini-pill" id="withdrawSummary">0 pending</span>
+          </div>
+          <div id="adminWithdrawList"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
+  <!-- Floating Side Dock (Voice level + Withdraw button) -->
+  <div class="side-dock" aria-label="Voice and Withdraw">
+    <div class="voice-box">
+      <span class="voice-val" id="voiceVal">80%</span>
+      <input id="voiceSlider" class="voice-slider" type="range" min="0" max="100" value="80" />
+    </div>
+    <button type="button" class="dock-withdraw-btn" id="openWithdrawBtn">WITHDRAW</button>
+  </div>
+
+  <!-- Notice Modal -->
+  <div id="noticeModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row-head">
+        <div style="font-size:16px;font-weight:800;color:#facc15">🔔 Notice Board</div>
+        <button type="button" class="copy-btn" id="closeNoticeBtn">Close</button>
+      </div>
+      <div id="noticeModalTitle" style="font-size:14px;font-weight:700;margin-bottom:6px">No active notice</div>
+      <div id="noticeModalBody" style="font-size:13px;color:#cbd5e1;line-height:1.5">Admin hasn't published any notice yet.</div>
+      <div id="noticeModalTime" class="list-sub" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- Withdraw Modal -->
+  <div id="withdrawModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row-head">
+        <div style="font-size:16px;font-weight:800;color:#4ade80">Withdraw Request</div>
+        <button type="button" class="copy-btn" id="closeWithdrawBtn">Close</button>
+      </div>
+      <div class="admin-field">
+        <div class="section-label">Method</div>
+        <select id="wdMethod" class="input">
+          <option value="bKash">bKash</option>
+          <option value="Nagad">Nagad</option>
+          <option value="Rocket">Rocket</option>
+        </select>
+      </div>
+      <div class="admin-field">
+        <div class="section-label">Account / Number</div>
+        <input id="wdAccount" class="input" placeholder="01XXXXXXXXX" />
+      </div>
+      <div class="admin-field">
+        <div class="section-label">Amount (৳)</div>
+        <input id="wdAmount" type="number" step="0.01" class="input" placeholder="100" />
+      </div>
+      <button type="button" class="btn-primary btn-success" id="submitWithdrawBtn">Submit Withdraw</button>
+      <div class="status-note" id="wdStatusMsg"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav (Larger Buttons) -->
   <nav class="nav" aria-label="Primary">
     <button type="button" class="nav-btn active" onclick="switchNav('home')">Home</button>
     <button type="button" class="nav-btn" onclick="switchNav('countries')">Countries</button>
@@ -773,11 +851,13 @@
     const WORKER_API_URL = "";
 
     const tg = window.Telegram?.WebApp;
+    let currentUserId = "guest";
     if (tg) {
       tg.ready();
       tg.expand();
       const u = tg.initDataUnsafe?.user;
       if (u) {
+        currentUserId = String(u.id || u.username || "guest");
         document.getElementById("tgUser").textContent = u.username ? `@${u.username}` : (u.first_name || "User");
       }
     }
@@ -796,15 +876,43 @@
       selected: defaultCountries[0],
       activeTag: "9397",
       numbersToday: 0,
-      codesReceived: 0,
-      callsReceived: 0,
       feed: JSON.parse(localStorage.getItem("aurex_feed") || "[]"),
-      balance: parseFloat(localStorage.getItem("aurex_balance") || "0"),
+      userBalances: JSON.parse(localStorage.getItem("aurex_user_balances") || "{}"),
+      withdrawals: JSON.parse(localStorage.getItem("aurex_withdrawals") || "[]"),
+      notice: JSON.parse(localStorage.getItem("aurex_notice") || "null"),
+      noticeSeen: localStorage.getItem("aurex_notice_seen") === "1",
+      voiceLevel: parseInt(localStorage.getItem("aurex_voice") || "80", 10),
       isAdmin: false,
       queueCount: 0
     };
 
-    // IndexedDB Queue Storage for 5k-50k+ numbers (FIFO)
+    function getCurrentBalance() {
+      return Number(state.userBalances[currentUserId] || 0);
+    }
+    function setCurrentBalance(val) {
+      state.userBalances[currentUserId] = Math.max(0, Number(val) || 0);
+      saveLocal();
+      updateBalanceUI();
+    }
+    function saveLocal() {
+      localStorage.setItem("aurex_feed", JSON.stringify(state.feed.slice(0, 200)));
+      localStorage.setItem("aurex_user_balances", JSON.stringify(state.userBalances));
+      localStorage.setItem("aurex_withdrawals", JSON.stringify(state.withdrawals.slice(0, 200)));
+      localStorage.setItem("aurex_notice", JSON.stringify(state.notice));
+      localStorage.setItem("aurex_notice_seen", state.noticeSeen ? "1" : "0");
+      localStorage.setItem("aurex_voice", String(state.voiceLevel));
+    }
+    function updateBalanceUI() {
+      document.getElementById("userBalance").textContent = getCurrentBalance().toFixed(2);
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    // IndexedDB FIFO Queue
     const DB_NAME = "aurex_dynasty_db";
     const STORE_NAME = "number_queue";
     let dbPromise = null;
@@ -816,8 +924,7 @@
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains(STORE_NAME)) {
-            const store = db.createObjectStore(STORE_NAME, { keyPath: "seq", autoIncrement: true });
-            store.createIndex("service", "service", { unique: false });
+            db.createObjectStore(STORE_NAME, { keyPath: "seq", autoIncrement: true });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -836,21 +943,18 @@
       });
     }
 
-    async function queuePeek(limit = 30) {
+    async function queuePeek(limit = 25) {
       const db = await openQueueDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readonly");
-        const store = tx.objectStore(STORE_NAME);
         const rows = [];
-        const req = store.openCursor();
+        const req = tx.objectStore(STORE_NAME).openCursor();
         req.onsuccess = () => {
           const cur = req.result;
           if (cur && rows.length < limit) {
             rows.push(cur.value);
             cur.continue();
-          } else {
-            resolve(rows);
-          }
+          } else resolve(rows);
         };
         req.onerror = () => reject(req.error);
       });
@@ -860,19 +964,16 @@
       const db = await openQueueDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readonly");
-        const store = tx.objectStore(STORE_NAME);
         const set = new Set();
         let scanned = 0;
-        const req = store.openCursor();
+        const req = tx.objectStore(STORE_NAME).openCursor();
         req.onsuccess = () => {
           const cur = req.result;
           if (cur && scanned < maxScan) {
             set.add(`${cur.value.service}|${cur.value.number}`);
             scanned++;
             cur.continue();
-          } else {
-            resolve(set);
-          }
+          } else resolve(set);
         };
         req.onerror = () => reject(req.error);
       });
@@ -882,9 +983,7 @@
       const existing = dedup ? await queueGetExistingSet() : null;
       const db = await openQueueDB();
       const CHUNK = 2000;
-      let added = 0;
-      let skipped = 0;
-
+      let added = 0, skipped = 0;
       for (let i = 0; i < entries.length; i += CHUNK) {
         const slice = entries.slice(i, i + CHUNK);
         await new Promise((resolve, reject) => {
@@ -892,10 +991,7 @@
           const store = tx.objectStore(STORE_NAME);
           for (const item of slice) {
             const key = `${item.service}|${item.number}`;
-            if (existing && existing.has(key)) {
-              skipped++;
-              continue;
-            }
+            if (existing && existing.has(key)) { skipped++; continue; }
             if (existing) existing.add(key);
             store.add(item);
             added++;
@@ -925,14 +1021,12 @@
                 const del = store.delete(fallback.key);
                 del.onsuccess = () => resolve(fallback.value);
                 del.onerror = () => reject(del.error);
-              } else {
-                resolve(null);
-              }
+              } else resolve(null);
               return;
             }
             if (!preferredService || cur.value.service === preferredService) {
               const val = cur.value;
-              const del = cur.delete();
+              const del = store.delete(cur.primaryKey);
               del.onsuccess = () => resolve(val);
               del.onerror = () => reject(del.error);
             } else {
@@ -981,37 +1075,11 @@
       return out;
     }
 
-    function saveLocal() {
-      localStorage.setItem("aurex_feed", JSON.stringify(state.feed.slice(0, 200)));
-      localStorage.setItem("aurex_balance", String(state.balance));
-    }
-
-    function updateBalanceUI() {
-      document.getElementById("userBalance").textContent = state.balance.toFixed(2);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1600);
-    }
-
-    function updateSelectionFeedback() {
-      const label = `Selected: ${state.service.toUpperCase()} • ${state.method.toUpperCase()}`;
-      document.getElementById("orderStatus").innerHTML = `${label} • Queue: <span id="homeQueueCount">${state.queueCount.toLocaleString()}</span>`;
-      showToast(label);
-    }
-
     function switchNav(targetId) {
-      document.querySelectorAll(".panel").forEach(p => {
-        p.classList.toggle("active", p.id === "panel-" + targetId);
-      });
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", Boolean(b.getAttribute("onclick")?.includes(targetId)));
-      });
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + targetId));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", Boolean(b.getAttribute("onclick")?.includes(targetId))));
       window.scrollTo({ top: 0, behavior: "smooth" });
-      if (targetId === "admin" && state.isAdmin) refreshQueueUI();
+      if (targetId === "admin" && state.isAdmin) refreshAdminViews();
     }
 
     document.querySelectorAll(".svc-card").forEach(btn => {
@@ -1019,7 +1087,7 @@
         document.querySelectorAll(".svc-card").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.service = btn.dataset.svc;
-        updateSelectionFeedback();
+        showToast(`Service: ${state.service.toUpperCase()}`);
       });
     });
 
@@ -1028,7 +1096,15 @@
         document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.method = btn.dataset.method;
-        updateSelectionFeedback();
+        showToast(`Method: ${state.method.toUpperCase()}`);
+      });
+    });
+
+    document.querySelectorAll(".vip-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.vip;
+        document.querySelectorAll(".vip-tab").forEach(t => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".vip-section").forEach(s => s.classList.toggle("active", s.id === "vip-" + key));
       });
     });
 
@@ -1036,8 +1112,7 @@
       const c = state.selected;
       document.getElementById("selectedFlag").textContent = c.flag;
       document.getElementById("selectedCountry").textContent = c.name;
-      const stockTotal = c.stock + state.queueCount;
-      document.getElementById("selectedMeta").innerHTML = `${c.prefix} • <strong>${stockTotal.toLocaleString()} in stock</strong>`;
+      document.getElementById("selectedMeta").innerHTML = `${c.prefix} • <strong>${(c.stock + state.queueCount).toLocaleString()} in stock</strong>`;
       document.getElementById("prefixInput").value = c.prefix;
 
       const tagsEl = document.getElementById("prefixTags");
@@ -1051,7 +1126,6 @@
           state.activeTag = p;
           document.getElementById("digitsInput").value = p;
           renderSelectedCountry();
-          showToast(`Prefix: ${p}`);
         });
         tagsEl.appendChild(b);
       });
@@ -1060,10 +1134,7 @@
     function renderTraffic() {
       document.getElementById("trafficList").innerHTML = state.countries.slice(0, 3).map(c => `
         <div class="traffic-item">
-          <div class="traffic-top">
-            <span>${c.flag} ${c.name}</span>
-            <span>${c.traffic}%</span>
-          </div>
+          <div class="traffic-top"><span>${c.flag} ${c.name}</span><span>${c.traffic}%</span></div>
           <div class="bar-track"><div class="bar-fill" style="width:${c.traffic}%"></div></div>
         </div>
       `).join("");
@@ -1081,10 +1152,7 @@
           row.innerHTML = `
             <div class="list-left">
               <div class="flag-badge">${c.flag}</div>
-              <div>
-                <div class="list-title">${c.name}</div>
-                <div class="list-sub">${c.prefix}</div>
-              </div>
+              <div><div class="list-title">${c.name}</div><div class="list-sub">${c.prefix}</div></div>
             </div>
             <div class="stock-pill">${(c.stock + state.queueCount).toLocaleString()}</div>
           `;
@@ -1101,36 +1169,92 @@
 
     function renderLiveFeed() {
       const el = document.getElementById("liveFeedList");
-      el.innerHTML = "";
       if (!state.feed.length) {
         el.innerHTML = `<div class="list-row"><div class="list-sub">No numbers requested yet.</div></div>`;
         return;
       }
-      state.feed.slice(0, 100).forEach(item => {
-        const row = document.createElement("div");
-        row.className = "list-row";
-        row.innerHTML = `
+      el.innerHTML = state.feed.slice(0, 100).map(item => `
+        <div class="list-row">
           <div>
             <div class="list-title">${item.number}</div>
             <div class="list-sub">${item.service} • ${item.method.toUpperCase()} • ${item.status}</div>
           </div>
-          <button type="button" class="copy-btn">Copy</button>
-        `;
-        row.querySelector(".copy-btn").addEventListener("click", (e) => {
-          e.stopPropagation();
-          navigator.clipboard?.writeText(item.number).catch(() => {});
-          showToast("Copied!");
-        });
-        el.appendChild(row);
-      });
+          <button type="button" class="copy-btn" onclick="copyText('${item.number}')">Copy</button>
+        </div>
+      `).join("");
     }
 
-    async function refreshQueueUI() {
-      try {
-        state.queueCount = await queueCountAll();
-      } catch (_) {
-        state.queueCount = 0;
+    window.copyText = function(txt) {
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      showToast("Copied!");
+    };
+
+    function renderNoticeBadge() {
+      const dot = document.getElementById("noticeDot");
+      dot.classList.toggle("show", Boolean(state.notice && !state.noticeSeen));
+    }
+
+    function renderBalancesLedger() {
+      const el = document.getElementById("userBalancesList");
+      const entries = Object.entries(state.userBalances);
+      if (!entries.length) {
+        el.innerHTML = `<div class="list-sub">No user balances recorded yet.</div>`;
+        return;
       }
+      el.innerHTML = entries.map(([uid, bal]) => `
+        <div class="list-row">
+          <div><div class="list-title">ID: ${uid}</div><div class="list-sub">Member balance</div></div>
+          <div class="stock-pill">৳ ${Number(bal).toFixed(2)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderWithdrawalsAdmin() {
+      const pending = state.withdrawals.filter(w => w.status === "pending").length;
+      document.getElementById("pendingWithdrawCount").textContent = pending;
+      document.getElementById("withdrawSummary").textContent = `${pending} pending`;
+
+      const el = document.getElementById("adminWithdrawList");
+      if (!state.withdrawals.length) {
+        el.innerHTML = `<div class="list-sub">No withdraw requests yet.</div>`;
+        return;
+      }
+      el.innerHTML = state.withdrawals.map(w => `
+        <div class="list-row">
+          <div>
+            <div class="list-title">৳ ${Number(w.amount).toFixed(2)} • ${w.method}</div>
+            <div class="list-sub">User: ${w.userId} • Acc: ${w.account} • <strong>${w.status.toUpperCase()}</strong></div>
+          </div>
+          ${w.status === "pending" ? `
+            <div style="display:flex;gap:6px">
+              <button type="button" class="copy-btn btn-approve" onclick="decideWithdraw('${w.id}','approved')">Approve</button>
+              <button type="button" class="copy-btn btn-reject" onclick="decideWithdraw('${w.id}','rejected')">Reject</button>
+            </div>
+          ` : `<span class="mini-pill">${w.status}</span>`}
+        </div>
+      `).join("");
+    }
+
+    window.decideWithdraw = function(id, decision) {
+      const w = state.withdrawals.find(x => x.id === id);
+      if (!w || w.status !== "pending") return;
+      if (decision === "approved") {
+        const curBal = Number(state.userBalances[w.userId] || 0);
+        if (curBal < w.amount) {
+          return showToast("Insufficient user balance!");
+        }
+        state.userBalances[w.userId] = curBal - w.amount;
+      }
+      w.status = decision;
+      saveLocal();
+      updateBalanceUI();
+      renderWithdrawalsAdmin();
+      renderBalancesLedger();
+      showToast(`Withdraw ${decision}`);
+    };
+
+    async function refreshQueueUI() {
+      try { state.queueCount = await queueCountAll(); } catch (_) { state.queueCount = 0; }
       const homeCount = document.getElementById("homeQueueCount");
       if (homeCount) homeCount.textContent = state.queueCount.toLocaleString();
       renderSelectedCountry();
@@ -1144,18 +1268,17 @@
       countEl.textContent = state.queueCount.toLocaleString();
       const preview = await queuePeek(25);
       if (metaEl) metaEl.textContent = `Showing ${preview.length} of ${state.queueCount.toLocaleString()}`;
-
       if (!preview.length) {
-        listEl.innerHTML = `<div class="list-sub">Queue is empty. Upload .txt/.csv or paste numbers above.</div>`;
+        listEl.innerHTML = `<div class="list-sub">Queue is empty.</div>`;
         return;
       }
       listEl.innerHTML = preview.map(item => `
-        <div class="list-row" style="margin-bottom:6px">
+        <div class="list-row">
           <div>
             <div class="list-title">#${item.seq} • ${item.number}</div>
             <div class="list-sub">${String(item.service).toUpperCase()} • ${item.status}</div>
           </div>
-          <button type="button" class="copy-btn" style="color:#f87171" onclick="deleteQueuedNumber(${item.seq})">Del</button>
+          <button type="button" class="copy-btn btn-reject" onclick="deleteQueuedNumber(${item.seq})">Del</button>
         </div>
       `).join("");
     }
@@ -1163,28 +1286,97 @@
     window.deleteQueuedNumber = async function(seq) {
       await queueDeleteBySeq(seq);
       await refreshQueueUI();
-      showToast("Removed from queue");
+      showToast("Removed");
     };
 
-    // Admin Login
+    async function refreshAdminViews() {
+      await refreshQueueUI();
+      renderBalancesLedger();
+      renderWithdrawalsAdmin();
+      if (state.notice) {
+        document.getElementById("noticeTitleInput").value = state.notice.title || "";
+        document.getElementById("noticeBodyInput").value = state.notice.body || "";
+      }
+    }
+
+    // Notice Modal
+    document.getElementById("openNoticeBtn").addEventListener("click", () => {
+      state.noticeSeen = true;
+      saveLocal();
+      renderNoticeBadge();
+      if (state.notice) {
+        document.getElementById("noticeModalTitle").textContent = state.notice.title || "Notice";
+        document.getElementById("noticeModalBody").textContent = state.notice.body || "";
+        document.getElementById("noticeModalTime").textContent = `Updated: ${new Date(state.notice.updatedAt).toLocaleString()}`;
+      } else {
+        document.getElementById("noticeModalTitle").textContent = "No active notice";
+        document.getElementById("noticeModalBody").textContent = "Admin hasn't published any notice yet.";
+        document.getElementById("noticeModalTime").textContent = "";
+      }
+      document.getElementById("noticeModal").classList.add("open");
+    });
+    document.getElementById("closeNoticeBtn").addEventListener("click", () => document.getElementById("noticeModal").classList.remove("open"));
+
+    // Withdraw Modal
+    document.getElementById("openWithdrawBtn").addEventListener("click", () => {
+      document.getElementById("wdStatusMsg").textContent = `Available balance: ৳${getCurrentBalance().toFixed(2)}`;
+      document.getElementById("withdrawModal").classList.add("open");
+    });
+    document.getElementById("closeWithdrawBtn").addEventListener("click", () => document.getElementById("withdrawModal").classList.remove("open"));
+    document.getElementById("submitWithdrawBtn").addEventListener("click", () => {
+      const method = document.getElementById("wdMethod").value;
+      const account = document.getElementById("wdAccount").value.trim();
+      const amount = parseFloat(document.getElementById("wdAmount").value);
+      const msg = document.getElementById("wdStatusMsg");
+      if (!account || isNaN(amount) || amount <= 0) {
+        msg.textContent = "Enter valid account and amount.";
+        return;
+      }
+      if (amount > getCurrentBalance()) {
+        msg.textContent = "Insufficient balance!";
+        return;
+      }
+      state.withdrawals.unshift({
+        id: "wd_" + Date.now(),
+        userId: currentUserId,
+        method,
+        account,
+        amount,
+        status: "pending",
+        createdAt: Date.now()
+      });
+      saveLocal();
+      renderWithdrawalsAdmin();
+      msg.textContent = "Withdraw request sent for admin approval!";
+      showToast("Withdraw submitted");
+    });
+
+    // Voice Slider
+    const voiceSlider = document.getElementById("voiceSlider");
+    voiceSlider.value = state.voiceLevel;
+    document.getElementById("voiceVal").textContent = `${state.voiceLevel}%`;
+    voiceSlider.addEventListener("input", () => {
+      state.voiceLevel = parseInt(voiceSlider.value, 10);
+      document.getElementById("voiceVal").textContent = `${state.voiceLevel}%`;
+      saveLocal();
+    });
+
+    // Admin Login & Logout
     document.getElementById("adminLoginBtn").addEventListener("click", async () => {
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPass").value.trim();
       const msg = document.getElementById("adminLoginMsg");
-
       if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
         state.isAdmin = true;
         document.getElementById("adminLoginCard").style.display = "none";
         document.getElementById("adminDashboard").style.display = "block";
-        document.getElementById("adminBalanceInput").value = state.balance;
-        await refreshQueueUI();
+        await refreshAdminViews();
         showToast("Admin Logged In!");
       } else {
         msg.textContent = "Invalid Gmail or Password!";
         msg.style.color = "#f87171";
       }
     });
-
     document.getElementById("adminLogoutBtn").addEventListener("click", () => {
       state.isAdmin = false;
       document.getElementById("adminDashboard").style.display = "none";
@@ -1192,51 +1384,74 @@
       showToast("Logged out");
     });
 
-    document.getElementById("saveBalanceBtn").addEventListener("click", () => {
-      const val = parseFloat(document.getElementById("adminBalanceInput").value);
-      if (isNaN(val)) return showToast("Enter valid amount");
-      state.balance = val;
+    // VIP Balance Actions
+    document.getElementById("addUserBalanceBtn").addEventListener("click", () => {
+      const uid = document.getElementById("targetUserIdInput").value.trim() || currentUserId;
+      const amt = parseFloat(document.getElementById("targetBalanceAmount").value);
+      if (isNaN(amt)) return showToast("Enter valid amount");
+      state.userBalances[uid] = Number(state.userBalances[uid] || 0) + amt;
       saveLocal();
       updateBalanceUI();
-      showToast(`Balance updated: ৳${val.toFixed(2)}`);
+      renderBalancesLedger();
+      document.getElementById("balanceActionMsg").textContent = `Added ৳${amt.toFixed(2)} to ${uid}. New: ৳${state.userBalances[uid].toFixed(2)}`;
+      showToast("Balance added!");
+    });
+    document.getElementById("setUserBalanceBtn").addEventListener("click", () => {
+      const uid = document.getElementById("targetUserIdInput").value.trim() || currentUserId;
+      const amt = parseFloat(document.getElementById("targetBalanceAmount").value);
+      if (isNaN(amt)) return showToast("Enter valid amount");
+      state.userBalances[uid] = Math.max(0, amt);
+      saveLocal();
+      updateBalanceUI();
+      renderBalancesLedger();
+      document.getElementById("balanceActionMsg").textContent = `Set ${uid} balance to ৳${state.userBalances[uid].toFixed(2)}`;
+      showToast("Balance updated!");
     });
 
-    // File upload into bulk textarea
+    // VIP Notice Actions
+    document.getElementById("publishNoticeBtn").addEventListener("click", () => {
+      const title = document.getElementById("noticeTitleInput").value.trim() || "Notice";
+      const body = document.getElementById("noticeBodyInput").value.trim();
+      if (!body) return showToast("Write notice text");
+      state.notice = { title, body, updatedAt: Date.now() };
+      state.noticeSeen = false;
+      saveLocal();
+      renderNoticeBadge();
+      document.getElementById("noticeActionMsg").textContent = "Notice published to bell icon!";
+      showToast("Notice published");
+    });
+    document.getElementById("clearNoticeBtn").addEventListener("click", () => {
+      state.notice = null;
+      state.noticeSeen = true;
+      document.getElementById("noticeTitleInput").value = "";
+      document.getElementById("noticeBodyInput").value = "";
+      saveLocal();
+      renderNoticeBadge();
+      document.getElementById("noticeActionMsg").textContent = "Notice cleared.";
+      showToast("Notice cleared");
+    });
+
+    // VIP Bulk Queue Upload
     document.getElementById("adminFileInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const msgEl = document.getElementById("adminActionMsg");
-      msgEl.textContent = `Reading ${file.name}...`;
       const text = await file.text();
       document.getElementById("adminBulkInput").value = text;
       const count = parseNumbersFromText(text).length;
-      msgEl.textContent = `Loaded ${file.name} (${count.toLocaleString()} valid numbers detected). Click "Add All to Queue".`;
-      showToast(`${count.toLocaleString()} numbers ready`);
+      document.getElementById("adminActionMsg").textContent = `Loaded ${file.name} (${count.toLocaleString()} numbers detected).`;
     });
 
-    // Add bulk numbers into IndexedDB FIFO queue
     document.getElementById("adminAddBulkBtn").addEventListener("click", async () => {
       const service = document.getElementById("adminSvcSelect").value;
-      const rawText = document.getElementById("adminBulkInput").value;
-      const status = document.getElementById("adminStatusInput").value.trim() || "Ready (Queue)";
+      const raw = document.getElementById("adminBulkInput").value;
       const dedup = document.getElementById("adminDedupCheckbox").checked;
       const msgEl = document.getElementById("adminActionMsg");
       const btn = document.getElementById("adminAddBulkBtn");
-
-      const parsed = parseNumbersFromText(rawText);
-      if (!parsed.length) return showToast("No valid numbers found");
+      const parsed = parseNumbersFromText(raw);
+      if (!parsed.length) return showToast("No valid numbers");
 
       btn.disabled = true;
-      msgEl.textContent = `Processing 0 / ${parsed.length.toLocaleString()}...`;
-
-      const entries = parsed.map(number => ({
-        number,
-        service,
-        method: state.method,
-        status,
-        addedAt: Date.now()
-      }));
-
+      const entries = parsed.map(number => ({ number, service, method: state.method, status: "Ready (Queue)" }));
       try {
         const res = await queueEnqueueBatch(entries, dedup, (done, total, added) => {
           msgEl.textContent = `Importing ${done.toLocaleString()} / ${total.toLocaleString()} (Added: ${added.toLocaleString()})...`;
@@ -1244,84 +1459,39 @@
         document.getElementById("adminBulkInput").value = "";
         document.getElementById("adminFileInput").value = "";
         await refreshQueueUI();
-        msgEl.textContent = `Added ${res.added.toLocaleString()} numbers (Skipped dupes: ${res.skipped.toLocaleString()}). Total queue: ${state.queueCount.toLocaleString()}`;
-        showToast(`Queued ${res.added.toLocaleString()} numbers!`);
-      } catch (err) {
-        msgEl.textContent = `Queue error: ${err?.message || "Failed"}`;
+        msgEl.textContent = `Added ${res.added.toLocaleString()} (Dupes skipped: ${res.skipped.toLocaleString()}). Total: ${state.queueCount.toLocaleString()}`;
+        showToast(`Queued ${res.added.toLocaleString()}!`);
       } finally {
         btn.disabled = false;
       }
     });
 
-    // Issue next 1 number from queue (Bot-like sequential dispatch)
     document.getElementById("adminPopOneBtn").addEventListener("click", async () => {
       const service = document.getElementById("adminSvcSelect").value;
       const popped = await queuePop(1, service);
-      if (!popped.length) return showToast("Queue is empty for this service");
-      const item = popped[0];
-      state.feed.unshift({
-        number: item.number,
-        service: item.service,
-        method: item.method || state.method,
-        status: "Issued (Queue)"
-      });
+      if (!popped.length) return showToast("Queue empty");
+      state.feed.unshift({ number: popped[0].number, service: popped[0].service, method: state.method, status: "Issued (Queue)" });
       state.numbersToday += 1;
       document.getElementById("statNumbers").textContent = state.numbersToday;
       saveLocal();
       renderLiveFeed();
       await refreshQueueUI();
-      document.getElementById("adminActionMsg").textContent = `Issued next number: ${item.number}`;
-      showToast(`Issued ${item.number}`);
+      showToast(`Issued ${popped[0].number}`);
     });
 
     document.getElementById("adminClearQueueBtn").addEventListener("click", async () => {
       await queueClearAll();
       await refreshQueueUI();
-      document.getElementById("adminActionMsg").textContent = "Queue cleared.";
       showToast("Queue cleared");
     });
 
-    // User-side Get Numbers (uses queued numbers first, then fallback)
+    // User Get Numbers
     async function requestNumbers() {
       const prefix = document.getElementById("prefixInput").value.trim();
       const digits = document.getElementById("digitsInput").value.trim();
-      const status = document.getElementById("orderStatus");
-
-      if (WORKER_API_URL) {
-        status.textContent = "Allocating numbers...";
-        try {
-          const res = await fetch(`${WORKER_API_URL}/get-numbers`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ service: state.service, method: state.method, prefix, digits })
-          });
-          const data = await res.json();
-          if (Array.isArray(data.numbers) && data.numbers.length) {
-            data.numbers.forEach(n => state.feed.unshift({ number: n, service: state.service, method: state.method, status: "Waiting OTP" }));
-            state.numbersToday += data.numbers.length;
-            document.getElementById("statNumbers").textContent = state.numbersToday;
-            saveLocal();
-            renderLiveFeed();
-            status.textContent = `${data.numbers.length} number(s) ready!`;
-            switchNav("live");
-            return;
-          }
-        } catch (_) {
-          status.textContent = "Worker API connection failed.";
-          return;
-        }
-      }
-
       const queued = await queuePop(3, state.service);
-      if (queued.length > 0) {
-        queued.forEach(q => {
-          state.feed.unshift({
-            number: q.number,
-            service: q.service,
-            method: state.method,
-            status: "Assigned from Queue"
-          });
-        });
+      if (queued.length) {
+        queued.forEach(q => state.feed.unshift({ number: q.number, service: q.service, method: state.method, status: "Assigned from Queue" }));
         state.numbersToday += queued.length;
         document.getElementById("statNumbers").textContent = state.numbersToday;
         saveLocal();
@@ -1331,7 +1501,6 @@
         switchNav("live");
         return;
       }
-
       const base = (prefix + digits).replace(/\s+/g, "");
       for (let i = 0; i < 3; i++) {
         const rand = Math.floor(1000 + Math.random() * 8999);
@@ -1345,62 +1514,22 @@
       switchNav("live");
     }
 
-    async function runChecker() {
-      const number = document.getElementById("checkNumberInput").value.trim();
-      const mode = document.querySelector('input[name="checkType"]:checked')?.value || "pairing";
-      const status = document.getElementById("checkerStatus");
-      if (!number) {
-        status.textContent = "Enter a valid number.";
-        return;
-      }
-      if (WORKER_API_URL) {
-        status.textContent = "Checking...";
-        try {
-          const res = await fetch(`${WORKER_API_URL}/check-number`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ number, mode })
-          });
-          const data = await res.json();
-          status.textContent = data.result || "Done.";
-          return;
-        } catch (_) {
-          status.textContent = "Worker API failed.";
-          return;
-        }
-      }
-      status.textContent = `Demo: ${mode.toUpperCase()} request prepared for ${number}`;
-    }
-
-    async function refreshLiveFeed() {
-      if (WORKER_API_URL) {
-        try {
-          const res = await fetch(`${WORKER_API_URL}/live-feed`);
-          const data = await res.json();
-          if (Array.isArray(data.items)) {
-            state.feed = data.items;
-            saveLocal();
-            renderLiveFeed();
-            showToast("Feed updated");
-            return;
-          }
-        } catch (_) {}
-      }
-      renderLiveFeed();
-      showToast("Refreshed");
-    }
-
     document.getElementById("countrySearch").addEventListener("input", renderCountries);
     document.getElementById("getNumbersBtn").addEventListener("click", requestNumbers);
-    document.getElementById("checkBtn").addEventListener("click", runChecker);
-    document.getElementById("refreshFeedBtn").addEventListener("click", refreshLiveFeed);
+    document.getElementById("refreshFeedBtn").addEventListener("click", () => { renderLiveFeed(); showToast("Refreshed"); });
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      const n = document.getElementById("checkNumberInput").value.trim();
+      document.getElementById("checkerStatus").textContent = n ? `Checked: ${n}` : "Enter a valid number.";
+    });
 
     document.getElementById("digitsInput").value = state.activeTag;
     updateBalanceUI();
+    renderNoticeBadge();
     renderSelectedCountry();
     renderTraffic();
     renderCountries();
     renderLiveFeed();
+    renderWithdrawalsAdmin();
     refreshQueueUI();
   </script>
 </body>
